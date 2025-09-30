@@ -4,8 +4,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node --watch ./src/app.mjs",
-     "seed-categories": "node scripts/seed-categories.mjs"
-
+    "seed-categories": "node scripts/seed-categories.mjs"
   },
   "repository": {
     "type": "git",

@@ -19,9 +19,17 @@ const userMongoRepository = {
     },
 
     // Crear un nuevo usuario con los datos proporcionados
+    // ✅ CREAR CON SANITIZACIÓN
     async create(data) {
-        const user = new User(data); // Se crea una instancia del modelo con los datos
-        return await user.save(); // Se guarda en la base de datos
+        try {
+            const user = new User(data);
+            const userCreado = await user.save();
+            delete userCreado._doc.password; // ✅ ELIMINAR PASSWORD
+            return userCreado;
+        } catch (error) {
+            console.log('No se pudo crear el usuario:', error.message);
+            throw error;
+        }
     },
 
     // Actualizar los datos de un usuario por su ID

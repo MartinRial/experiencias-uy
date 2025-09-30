@@ -42,3 +42,26 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZGFkNjlmM
         "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=800"
     ]
 }
+
+
+### 5. ✅ AGREGAR - Ver todas las experiencias
+GET http://localhost:3001/api/v1/experiences
+
+### 6. ✅ Ver experiencia por ID
+GET http://localhost:3001/api/v1/experiences/68dada41fae85570fe4bea98
+
+### ✅ Actualizar experiencia (FUNCIONA)
+PUT http://localhost:3001/api/v1/experiences/68dada41fae85570fe4bea98
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZGFkNjlmM2QwNTk2NTVjZTQ3YmUxNyIsImVtYWlsIjoibWFyY2lvQGV4YW1wbGUuY29tIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTkyNDczMDQsImV4cCI6MTc1OTI1MDkwNH0.8gjWjaHz2Fo8O245oq0Sgzxd1EHvKVJzE8eqzBKoN80
+
+{
+    "title": "Experiencia actualizada",
+    "description": "Nueva descripción",
+    "price": 1500
+}
+
+
+### ✅ Eliminar experiencia (DEBERÍA FUNCIONAR TAMBIÉN)
+DELETE  http://localhost:3001/api/v1/experiences/68dada41fae85570fe4bea98
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZGFkNjlmM2QwNTk2NTVjZTQ3YmUxNyIsImVtYWlsIjoibWFyY2lvQGV4YW1wbGUuY29tIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTkyNDczMDQsImV4cCI6MTc1OTI1MDkwNH0.8gjWjaHz2Fo8O245oq0Sgzxd1EHvKVJzE8eqzBKoN80
