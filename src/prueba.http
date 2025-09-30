@@ -1,0 +1,44 @@
+### Registrarse
+POST http://localhost:3001/api/v1/signup
+Content-Type: application/json
+
+{
+    "name": "Marcio",
+    "email": "marcio@example.com",
+    "password": "password123"
+}
+
+### Login
+POST http://localhost:3001/api/v1/login
+Content-Type: application/json
+
+{
+    "email": "marcio@example.com",
+    "password": "password123"
+}
+
+### Ver todas las categorías
+GET http://localhost:3001/api/v1/categories
+
+
+
+
+
+### Crear experiencia
+POST http://localhost:3001/api/v1/experiences
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZGFkNjlmM2QwNTk2NTVjZTQ3YmUxNyIsImVtYWlsIjoibWFyY2lvQGV4YW1wbGUuY29tIiwiaWF0IjoxNzU5MTczMDEwLCJleHAiOjE3NTkxNzY2MTB9.U-6JxARdoxJev-UUP_P3y3Lwd9AHjVKVt55oosh_yVk
+
+{
+    "title": "Taller Dulce de leche casero en el campo",
+    "description": "Aprende a hacer dulce de leche casero en un entorno rural y natural.",
+    "location": "Florida, Uruguay",
+    "date": "2025-10-05T14:00:00Z",
+    "price": 1200,
+    "capacity": 10,
+    "category": "68dad71494de52b7311faa18",
+    "images": [
+        "https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=800",
+        "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=800"
+    ]
+}
