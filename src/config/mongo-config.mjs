@@ -15,13 +15,13 @@ const {
 
 let MONGO_URI;
 
-// ✅ SIMPLIFICADO: Solo dos casos
+// Solo dos casos: LOCAL o ATLAS
 if (MONGO_DB_IN_USE === "LOCAL") {
     // Desarrollo local
     MONGO_URI = `mongodb://${MONGO_LOCAL_URL}:${MONGO_LOCAL_PORT}/${MONGO_LOCAL_DB}`;
     console.log('🔧 Usando MongoDB Local - Desarrollo');
 } else {
-    // Producción (Vercel) - siempre Atlas
+    // Producción (Vercel) - Atlas
     MONGO_URI = `mongodb+srv://${MONGO_ATLAS_USER}:${MONGO_ATLAS_PASSWORD}@${MONGO_ATLAS_CLUSTER}.mongodb.net/${MONGO_ATLAS_DB}?retryWrites=true&w=majority&appName=ExperienciasUY`;
     console.log('☁️ Usando MongoDB Atlas - Producción');
 }

@@ -11,5 +11,8 @@
       "src": "/(.*)",
       "dest": "api/index.mjs"
     }
-  ]
+  ],
+  "env": {
+    "NODE_ENV": "production"
+  }
 }

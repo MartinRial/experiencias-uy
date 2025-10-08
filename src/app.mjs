@@ -14,15 +14,46 @@ import { rateLimitMiddleware } from './middleware/rate-limit-middleware.mjs';
 
 dotenv.config();
 
+let isInitialized = false;
+
+async function initializeApp() {
+    if (isInitialized) return;
+    
+    try {
+        console.log('🚀 Inicializando aplicación...');
+        await connectMongo();
+        await connectRedis();
+        isInitialized = true;
+        console.log('✅ Aplicación inicializada correctamente');
+    } catch (error) {
+        console.error('❌ Error inicializando:', error);
+        throw error;
+    }
+}
+
 const app = express();
 
-// Conectar a bases de datos
-await connectMongo();
-await connectRedis();
+// ✅ CONFIGURAR TRUST PROXY PRIMERO (para Vercel)
+app.set('trust proxy', 1);
 
 // Middlewares globales
 app.use(express.json());
 app.use(cors());
+
+// ✅ Middleware de inicialización
+app.use(async (req, res, next) => {
+    try {
+        await initializeApp();
+        next();
+    } catch (error) {
+        console.error('Error en inicialización:', error);
+        return res.status(503).json({
+            success: false,
+            message: 'Servicio temporalmente no disponible'
+        });
+    }
+});
+
 app.use('/api/', rateLimitMiddleware);
 app.use(xssSanitizer);
 
@@ -35,20 +66,17 @@ app.get("/", (req, res) => {
     });
 });
 
-// ✅ RUTAS CORREGIDAS - ORDEN IMPORTANTE:
-// Rutas más específicas PRIMERO
+// Rutas
 app.use("/api/v1/experiences", v1Experiences);
 app.use("/api/v1/categories", v1Categories);
 app.use("/api/v1/users", v1Users);
 app.use("/api/v1/bookings", v1Bookings);
-
-// Rutas públicas AL FINAL (para que no capturen todo)
 app.use("/api/v1", v1Publicas);
 
 // Manejo de errores
 app.use(errorHandler);
 
-// 404 para rutas no encontradas
+// 404
 app.use((req, res) => {
     res.status(404).json({ 
         success: false,
