@@ -1,31 +1,51 @@
+// ✅ SOLO IMPORTAR EL CLIENTE CONFIGURADO
 import { redisClient } from "../config/redis-config.mjs";
 
 const setValue = async (key, value, expirationInSeconds = null) => {
-    const stringValue = JSON.stringify(value);
     try {
+        const serializedValue = JSON.stringify(value);
+        
         if (expirationInSeconds) {
-            await redisClient.setEx(key, expirationInSeconds, stringValue);
+            await redisClient.setEx(key, expirationInSeconds, serializedValue);
+            console.log(`✅ Cache guardado: ${key} (expira en ${expirationInSeconds}s)`);
         } else {
-            await redisClient.set(key, stringValue);
+            await redisClient.set(key, serializedValue);
+            console.log(`✅ Cache guardado: ${key} (sin expiración)`);
         }
     } catch (error) {
-        console.error("No se pudo setear el valor", error.message);
+        console.error(`❌ Error guardando en cache ${key}:`, error.message);
     }
 };
 
 const getValue = async (key) => {
     try {
-        const data = await redisClient.get(key);
-        return data ? JSON.parse(data) : null;
+        const value = await redisClient.get(key);
+        if (value) {
+            console.log(`📋 Cache encontrado: ${key}`);
+            return JSON.parse(value);
+        } else {
+            console.log(`🔍 Cache no encontrado: ${key}`);
+            return null;
+        }
     } catch (error) {
-        console.error("No se pudo obtener el valorr", error.message);
+        console.error(`❌ Error obteniendo cache ${key}:`, error.message);
+        return null;
     }
 };
 
 const deleteValue = async (key) => {
     try {
-        await redisClient.del(key);
+        const result = await redisClient.del(key);
+        if (result > 0) {
+            console.log(`🗑️ Cache eliminado: ${key}`);
+        } else {
+            console.log(`🔍 Cache no existía: ${key}`);
+        }
+        return result;
     } catch (error) {
-        console.error("No se pudo eliminar el valor", error.message);
+        console.error(`❌ Error eliminando cache ${key}:`, error.message);
+        return 0;
     }
 };
+
+export { setValue, getValue, deleteValue };

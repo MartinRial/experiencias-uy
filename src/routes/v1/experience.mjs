@@ -1,5 +1,5 @@
 import express from 'express';
-import {authMiddleware} from '../../middleware/authmiddleware.mjs';
+import {authMiddleware} from '../../middleware/auth-middleware.mjs';
 import { fijarUserId } from '../../middleware/fijar-userid-middleware.mjs';
 import { validateRequest } from '../../middleware/validation-middleware.mjs';
 import {
@@ -16,25 +16,27 @@ import {
     deleteExperience
 } from '../../controllers/v1/experience-controller.mjs';
 import { requireCreator } from '../../middleware/rol-validate-middleware.mjs';
+import { checkExperienceLimit } from '../../middleware/plan-limit-middleware.mjs';
 
 const routes = express.Router();
 
+// ✅ APLICAR AUTH A TODAS LAS RUTAS
+routes.use(authMiddleware);
 
-// ✅ RUTAS PÚBLICAS (sin auth)
+// ✅ TODAS LAS RUTAS AHORA SON PRIVADAS
 routes.get("/", getAllExperiences);
 routes.get("/:id", validateRequest(validateGetExperienceById, reqValidate.PARAMS), getExperienceById);
 
-// ✅ RUTAS PROTEGIDAS (con auth específico)
+// RUTAS QUE REQUIEREN SER CREATOR
 routes.post("/", 
-    authMiddleware,  // ✅ Auth específico
     requireCreator, 
+    checkExperienceLimit,
     fijarUserId, 
     validateRequest(validateCreateExperience, reqValidate.BODY), 
     createExperience
 );
 
 routes.put("/:id", 
-    authMiddleware,  // ✅ Auth específico
     requireCreator, 
     validateRequest(validateUpdateExperience, reqValidate.BODY),
     validateRequest(validateGetExperienceById, reqValidate.PARAMS),
@@ -42,7 +44,6 @@ routes.put("/:id",
 );
 
 routes.delete("/:id", 
-    authMiddleware,  // ✅ Auth específico
     requireCreator,
     validateRequest(validateGetExperienceById, reqValidate.PARAMS),
     deleteExperience

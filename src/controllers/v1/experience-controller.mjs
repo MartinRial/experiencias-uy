@@ -1,86 +1,109 @@
 import experienceRepository from "../../repositories/experience-repository.mjs";
+import { getValue, setValue, deleteValue } from "../../services/redis-service.mjs";
+import { createError } from "../../error/error-utils.mjs";
 
-export const createExperience = async (req, res) => {
+export const createExperience = async (req, res, next) => {
     try {
         const experience = await experienceRepository.createExperience(req.body);
-        return res.status(201).json(experience);
+        
+        // ✅ INVALIDAR CACHE AL CREAR NUEVA EXPERIENCIA
+        await deleteValue('experiences:all');
+        await deleteValue(`user:${req.user.id}:experience_count`);
+        
+        return res.status(201).json({
+            success: true,
+            message: 'Experiencia creada exitosamente',
+            data: experience
+        });
     } catch (error) {
-        return res.status(500).json({ error: error.message });
+        next(error);
     }
 };
 
-export const getAllExperiences = async (req, res) => {
+export const getAllExperiences = async (req, res, next) => {
     try {
-        console.log('🔄 Obteniendo todas las experiencias...');
+        // ✅ INTENTAR DESDE CACHE PRIMERO
+        const cacheKey = 'experiences:all';
+        const cachedExperiences = await getValue(cacheKey);
         
+        if (cachedExperiences) {
+            console.log('📋 Experiencias obtenidas desde cache');
+            return res.json({
+                success: true,
+                source: 'cache',
+                experiences: cachedExperiences
+            });
+        }
+        
+        // ❌ NO HAY CACHE - CONSULTAR BD
+        console.log('🔍 Consultando experiencias en BD...');
         const experiences = await experienceRepository.getAll();
         
-        return res.status(200).json({
+        // ✅ GUARDAR EN CACHE POR 5 MINUTOS
+        await setValue(cacheKey, experiences, 300);
+        
+        res.json({
             success: true,
-            message: 'Experiencias obtenidas exitosamente',
-            data: experiences,
-            count: experiences.length
+            source: 'database',
+            experiences: experiences
         });
         
     } catch (error) {
-        console.error('Error getting experiences:', error.message);
-        return res.status(500).json({ 
-            success: false,
-            error: error.message 
-        });
+        next(error);
     }
 };
 
-export const getExperienceById = async (req, res) => {
+export const getExperienceById = async (req, res, next) => {
     try {
         const { id } = req.params;
         console.log('🔄 Obteniendo experiencia por ID:', id);
         
-        // ✅ Validar formato de ObjectId antes de consultar
+        // ✅ VALIDAR OBJECTID FORMAT
         if (!id.match(/^[0-9a-fA-F]{24}$/)) {
-            return res.status(400).json({
-                success: false,
-                message: 'ID debe ser un ObjectId válido de MongoDB (24 caracteres hexadecimales)'
+            throw createError('ID debe ser un ObjectId válido de MongoDB (24 caracteres hexadecimales)', 400);
+        }
+        
+        // ✅ CACHE INDIVIDUAL POR EXPERIENCIA
+        const cacheKey = `experience:${id}`;
+        const cachedExperience = await getValue(cacheKey);
+        
+        if (cachedExperience) {
+            console.log('📋 Experiencia obtenida desde cache');
+            return res.status(200).json({
+                success: true,
+                source: 'cache',
+                message: 'Experiencia obtenida exitosamente',
+                data: cachedExperience
             });
         }
         
         const experience = await experienceRepository.getById(id);
         
         if (!experience) {
-            return res.status(404).json({
-                success: false,
-                message: 'Experiencia no encontrada'
-            });
+            throw createError('Experiencia no encontrada', 404);
         }
+        
+        // ✅ GUARDAR EN CACHE POR 10 MINUTOS
+        await setValue(cacheKey, experience, 600);
         
         return res.status(200).json({
             success: true,
+            source: 'database',
             message: 'Experiencia obtenida exitosamente',
             data: experience
         });
         
     } catch (error) {
-        console.error('Error getting experience by ID:', error.message);
-        
-        // ✅ Manejo específico de errores de MongoDB
+        // ✅ MANEJO ESPECÍFICO DE CastError (Mongoose)
         if (error.name === 'CastError') {
-            return res.status(400).json({
-                success: false,
-                message: 'ID inválido. Debe ser un ObjectId de MongoDB válido'
-            });
+            return next(createError('ID inválido. Debe ser un ObjectId de MongoDB válido', 400));
         }
         
-        return res.status(500).json({ 
-            success: false,
-            message: 'Error interno del servidor',
-            error: process.env.NODE_ENV === 'development' ? error.message : undefined
-        });
+        next(error);
     }
 };
 
-
-// ✅ UPDATE - Actualizar experiencia
-export const updateExperience = async (req, res) => {
+export const updateExperience = async (req, res, next) => {
     try {
         const { id } = req.params;
         const userId = req.user.id;
@@ -91,33 +114,23 @@ export const updateExperience = async (req, res) => {
         // Verificar que la experiencia existe
         const experience = await experienceRepository.getById(id);
         if (!experience) {
-            return res.status(404).json({
-                success: false,
-                message: 'Experiencia no encontrada'
-            });
+            throw createError('Experiencia no encontrada', 404);
         }
         
-        // ✅ AGREGAR LOGS PARA VER LA COMPARACIÓN:
-        console.log('👤 req.user.id:', userId);
-        console.log('👤 Tipo de req.user.id:', typeof userId);
-        console.log('🏗️ experience.creator:', experience.creator);
-        console.log('🏗️ experience.creator._id:', experience.creator._id);
-        console.log('🏗️ experience.creator._id.toString():', experience.creator._id.toString());
-        console.log('⚖️ Comparación ===:', experience.creator._id.toString() === userId.toString());
-        
-        // ✅ CORREGIR - Usar experience.creator._id en lugar de experience.creator
+        // Verificar ownership
         if (experience.creator._id.toString() !== userId.toString()) {
             console.log('❌ ACCESO DENEGADO - IDs no coinciden');
-            return res.status(403).json({
-                success: false,
-                message: 'No tienes permisos para modificar esta experiencia'
-            });
+            throw createError('No tienes permisos para modificar esta experiencia', 403);
         }
-        
+         
         console.log('✅ ACCESO PERMITIDO - Usuario es el creador');
         
         // Actualizar
         const updatedExperience = await experienceRepository.update(id, req.body);
+        
+        // ✅ INVALIDAR CACHE AL ACTUALIZAR
+        await deleteValue('experiences:all');
+        await deleteValue(`experience:${id}`);
         
         return res.status(200).json({
             success: true,
@@ -126,17 +139,11 @@ export const updateExperience = async (req, res) => {
         });
         
     } catch (error) {
-        console.error('Error updating experience:', error.message);
-        return res.status(500).json({ 
-            success: false,
-            error: error.message 
-        });
+        next(error);
     }
 };
 
-
-// ✅ DELETE - Eliminar experiencia  
-export const deleteExperience = async (req, res) => {
+export const deleteExperience = async (req, res, next) => {
     try {
         const { id } = req.params;
         const userId = req.user.id;
@@ -147,22 +154,21 @@ export const deleteExperience = async (req, res) => {
         // Verificar que la experiencia existe
         const experience = await experienceRepository.getById(id);
         if (!experience) {
-            return res.status(404).json({
-                success: false,
-                message: 'Experiencia no encontrada'
-            });
+            throw createError('Experiencia no encontrada', 404);
         }
         
-        // ✅ CORREGIR - Usar experience.creator._id
+        // Verificar ownership
         if (experience.creator._id.toString() !== userId.toString()) {
-            return res.status(403).json({
-                success: false,
-                message: 'No tienes permisos para eliminar esta experiencia'
-            });
+            throw createError('No tienes permisos para eliminar esta experiencia', 403);
         }
         
         // Eliminar
         await experienceRepository.delete(id);
+        
+        // ✅ INVALIDAR CACHE AL ELIMINAR
+        await deleteValue('experiences:all');
+        await deleteValue(`experience:${id}`);
+        await deleteValue(`user:${userId}:experience_count`);
         
         return res.status(200).json({
             success: true,
@@ -170,10 +176,6 @@ export const deleteExperience = async (req, res) => {
         });
         
     } catch (error) {
-        console.error('Error deleting experience:', error.message);
-        return res.status(500).json({ 
-            success: false,
-            error: error.message 
-        });
+        next(error);
     }
 };

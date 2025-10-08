@@ -1,67 +1,113 @@
 ### Registrarse
-POST http://localhost:3001/api/v1/signup
+POST http://localhost:3000/api/v1/signup
 Content-Type: application/json
 
 {
-    "name": "Marcio",
-    "email": "marcio@example.com",
+    "name": "Mauricio",
+    "email": "mauricio@example.com",
     "password": "password123"
 }
 
-### Login
-POST http://localhost:3001/api/v1/login
+### Login (OBTENER TOKEN FRESCO)
+POST http://localhost:3000/api/v1/login
 Content-Type: application/json
 
 {
-    "email": "marcio@example.com",
+    "email": "thia@example.com",
     "password": "password123"
 }
 
-### Ver todas las categorías
-GET http://localhost:3001/api/v1/categories
+### Ver todas las categorías (PÚBLICO)
+GET http://localhost:3000/api/v1/categories
 
+### Ver mi perfil actual
+GET http://localhost:3000/api/v1/users/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTFmODUxNWYyYjA0ODg4NDFiNzBhYyIsImVtYWlsIjoidGhpYUBleGFtcGxlLmNvbSIsInBsYW4iOiJwcmVtaXVtIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTk3NzQ0MjcsImV4cCI6MTc1OTc3ODAyN30.lbM4KdYcbleCRwYeTl2aOuTZVNlWWqkwrXYnyVfgyeo
 
+### Actualizar Plan Usuario (SIN BODY - UPGRADE AUTOMÁTICO)
+PATCH http://localhost:3000/api/v1/users/update-plan
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTFmODUxNWYyYjA0ODg4NDFiNzBhYyIsImVtYWlsIjoidGhpYUBleGFtcGxlLmNvbSIsInBsYW4iOiJwcmVtaXVtIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTk3NzQ0MjcsImV4cCI6MTc1OTc3ODAyN30.lbM4KdYcbleCRwYeTl2aOuTZVNlWWqkwrXYnyVfgyeo
 
-
-
-### Crear experiencia
-POST http://localhost:3001/api/v1/experiences
+### Login OTRA VEZ (DESPUÉS DEL UPGRADE)
+POST http://localhost:3000/api/v1/login
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZGFkNjlmM2QwNTk2NTVjZTQ3YmUxNyIsImVtYWlsIjoibWFyY2lvQGV4YW1wbGUuY29tIiwiaWF0IjoxNzU5MTczMDEwLCJleHAiOjE3NTkxNzY2MTB9.U-6JxARdoxJev-UUP_P3y3Lwd9AHjVKVt55oosh_yVk
 
 {
-    "title": "Taller Dulce de leche casero en el campo",
-    "description": "Aprende a hacer dulce de leche casero en un entorno rural y natural.",
-    "location": "Florida, Uruguay",
-    "date": "2025-10-05T14:00:00Z",
-    "price": 1200,
-    "capacity": 10,
-    "category": "68dad71494de52b7311faa18",
+    "email": "thia@example.com",
+    "password": "password123"
+}
+
+### Crear experiencia (CON TOKEN PREMIUM ACTUALIZADO)
+POST http://localhost:3000/api/v1/experiences
+Content-Type: application/json
+Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
+
+{
+    "title": "Pesca deportiva en lugares especiales de Maldonado",
+    "description": "Disfruta de una jornada de pesca deportiva en los mejores lugares de Maldonado. Incluye equipos y guía especializado.",
+    "location": "Maldonado, Uruguay",
+    "geo": {
+        "lat": "-34.9039",
+        "lng": "-54.9485"
+    },
+    "date": "2025-12-15T14:00:00Z",
+    "price": 2500,
+    "capacity": 8,
+    "category": "68dad71494de52b7311faa1a",
     "images": [
-        "https://images.unsplash.com/photo-1571115764595-644a1f56a55c?w=800",
-        "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=800"
+        "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800",
+        "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800"
     ]
 }
 
+### Ver todas las experiencias
+GET http://localhost:3000/api/v1/experiences
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTFmODUxNWYyYjA0ODg4NDFiNzBhYyIsImVtYWlsIjoidGhpYUBleGFtcGxlLmNvbSIsInBsYW4iOiJwcmVtaXVtIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTk5MzE1MjMsImV4cCI6MTc1OTkzNTEyM30.uUl3rw0lqzxW2LfBNuqtgEdVIu2U-hc--Mzj_6qt7gk
 
-### 5. ✅ AGREGAR - Ver todas las experiencias
-GET http://localhost:3001/api/v1/experiences
+### Ver experiencia por ID
+GET http://localhost:3000/api/v1/experiences/EXPERIENCE_ID_CREADA
+Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
 
-### 6. ✅ Ver experiencia por ID
-GET http://localhost:3001/api/v1/experiences/68dada41fae85570fe4bea98
-
-### ✅ Actualizar experiencia (FUNCIONA)
-PUT http://localhost:3001/api/v1/experiences/68dada41fae85570fe4bea98
+### Actualizar experiencia
+PUT http://localhost:3000/api/v1/experiences/EXPERIENCE_ID_CREADA
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZGFkNjlmM2QwNTk2NTVjZTQ3YmUxNyIsImVtYWlsIjoibWFyY2lvQGV4YW1wbGUuY29tIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTkyNDczMDQsImV4cCI6MTc1OTI1MDkwNH0.8gjWjaHz2Fo8O245oq0Sgzxd1EHvKVJzE8eqzBKoN80
+Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
 
 {
-    "title": "Experiencia actualizada",
-    "description": "Nueva descripción",
-    "price": 1500
+    "title": "Pesca deportiva premium actualizada",
+    "description": "Experiencia de pesca actualizada con nuevas coordenadas",
+    "geo": {
+        "lat": "-34.9500",
+        "lng": "-54.9000"
+    },
+    "price": 3000
 }
 
+### Eliminar experiencia
+DELETE http://localhost:3000/api/v1/experiences/EXPERIENCE_ID_PARA_ELIMINAR
+Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
 
-### ✅ Eliminar experiencia (DEBERÍA FUNCIONAR TAMBIÉN)
-DELETE  http://localhost:3001/api/v1/experiences/68dada41fae85570fe4bea98
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZGFkNjlmM2QwNTk2NTVjZTQ3YmUxNyIsImVtYWlsIjoibWFyY2lvQGV4YW1wbGUuY29tIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTkyNDczMDQsImV4cCI6MTc1OTI1MDkwNH0.8gjWjaHz2Fo8O245oq0Sgzxd1EHvKVJzE8eqzBKoN80
+### ========== SISTEMA DE RESERVAS ==========
+
+### Crear Reserva
+POST http://localhost:3000/api/v1/bookings
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTFmODUxNWYyYjA0ODg4NDFiNzBhYyIsImVtYWlsIjoidGhpYUBleGFtcGxlLmNvbSIsInBsYW4iOiJwcmVtaXVtIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTk5MzE1MjMsImV4cCI6MTc1OTkzNTEyM30.uUl3rw0lqzxW2LfBNuqtgEdVIu2U-hc--Mzj_6qt7gk
+
+{
+    "experienceId": "68e44d9eeca53cf2fd635692",
+    "numberOfParticipants": 2,
+    "notes": "Reserva para pesca deportiva"
+}
+
+### Ver mis reservas
+GET http://localhost:3000/api/v1/bookings/my-bookings
+Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
+
+### Cancelar reserva
+PATCH http://localhost:3000/api/v1/bookings/68e66cbdc30083c637baefdf/cancel
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTFmODUxNWYyYjA0ODg4NDFiNzBhYyIsImVtYWlsIjoidGhpYUBleGFtcGxlLmNvbSIsInBsYW4iOiJwcmVtaXVtIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTk5MzE1MjMsImV4cCI6MTc1OTkzNTEyM30.uUl3rw0lqzxW2LfBNuqtgEdVIu2U-hc--Mzj_6qt7gk
+
+### Ver reservas de mi experiencia
+GET http://localhost:3000/api/v1/bookings/experience/EXPERIENCE_ID_CREADA
+Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN

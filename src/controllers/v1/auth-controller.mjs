@@ -23,11 +23,11 @@ export async function signup(req, res) {
             plan: user.plan
         };
 
-        // ✅ INCLUIR ROLE EN EL TOKEN
         const token = jwt.sign({ 
             id: userSaved.id, 
             email: userSaved.email,
-            role: userSaved.role  // ← AGREGAR ESTA LÍNEA
+            role: userSaved.role, 
+            plan: userSaved.plan
         }, SECRET, { expiresIn: "1h" });
 
         res.status(201).json({ 
@@ -57,11 +57,11 @@ export async function login(req, res) {
             plan: user.plan
         };
 
-        // ✅ INCLUIR ROLE EN EL TOKEN
         const token = jwt.sign({ 
             id: userLogged.id, 
             email: userLogged.email,
-            role: userLogged.role  // ← AGREGAR ESTA LÍNEA
+            plan: userLogged.plan,
+            role: userLogged.role  
         }, SECRET, { expiresIn: "1h" });
         
         res.json({ 

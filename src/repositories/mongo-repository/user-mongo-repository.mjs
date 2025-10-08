@@ -19,7 +19,6 @@ const userMongoRepository = {
     },
 
     // Crear un nuevo usuario con los datos proporcionados
-    // ✅ CREAR CON SANITIZACIÓN
     async create(data) {
         try {
             const user = new User(data);
@@ -33,16 +32,38 @@ const userMongoRepository = {
     },
 
     // Actualizar los datos de un usuario por su ID
-    // El parámetro { new: true } indica que se devuelva el documento actualizado
     async update(id, data) {
         return await User.findByIdAndUpdate(id, data, { new: true });
+    },
+
+    // ✅ NUEVO: Obtener usuario por ID sin password (para perfil)
+    async findUserById(id) {
+        console.log(`🔍 Buscando usuario por ID: ${id}`);
+        return await User.findById(id).select('-password');
+    },
+
+    // ✅ NUEVO: Actualizar plan del usuario (plus → premium)
+    async updateUserPlan(userId, newPlan) {
+        console.log(`📝 Actualizando plan de usuario ${userId} a ${newPlan}`);
+        
+        const updatedUser = await User.findByIdAndUpdate(
+            userId, 
+            { plan: newPlan }, 
+            { 
+                new: true,           // Devolver documento actualizado
+                select: '-password'  // No incluir contraseña
+            }
+        );
+        
+        console.log(`✅ Plan actualizado exitosamente a ${newPlan}`);
+        return updatedUser;
     },
 
     // Eliminar un usuario por su ID
     async remove(id) {
         return await User.findByIdAndDelete(id);
     }
-};
+};  // ✅ COMA CORRECTA AL FINAL DEL OBJETO
 
-// Exportamos el repositorio para poder utilizarlo en otras partes de la aplicación
+// Exporto el repositorio para poder utilizarlo en otras partes de la aplicación
 export default userMongoRepository;

@@ -1,14 +1,12 @@
 import categoryRepository from "../../repositories/category-repository.mjs";
 
-// ✅ Agregar debug para ver qué se importa
-console.log('📝 category-controller - categoryRepository importado:', categoryRepository);
-console.log('📝 category-controller - getAllCategories disponible:', !!categoryRepository?.getAllCategories);
+
 
 export const getAllCategories = async (req, res) => {
     try {
-        console.log('🔄 getAllCategories ejecutándose...');
-        console.log('📝 categoryRepository en runtime:', !!categoryRepository);
-        console.log('📝 getAllCategories función:', !!categoryRepository?.getAllCategories);
+        console.log('getAllCategories ejecutándose...');
+        console.log(' categoryRepository en runtime:', !!categoryRepository);
+        console.log(' getAllCategories función:', !!categoryRepository?.getAllCategories);
         
         if (!categoryRepository) {
             throw new Error('categoryRepository is null or undefined');

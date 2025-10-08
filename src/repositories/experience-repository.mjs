@@ -1,12 +1,12 @@
-import experienceMongoRepository from './mongo-repository/experience-mongo-repository.mjs';
+import  experienceMongoRepository from './mongo-repository/experience-mongo-repository.mjs';
 import 'dotenv/config';
 import { baseConstant } from "../constants/base-constant.mjs";
 
-let experienceRepository;
+let erxperienceRepository;
 
 if (process.env.BASE_IN_USE == baseConstant.MONGO) {
-    experienceRepository = experienceMongoRepository;
+    erxperienceRepository = experienceMongoRepository;
 }
 
 
-export default experienceRepository;
+export default erxperienceRepository;

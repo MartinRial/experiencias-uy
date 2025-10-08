@@ -21,5 +21,5 @@ const categorySchema = new mongoose.Schema({
     timestamps: true // Agrega createdAt y updatedAt automáticamente
 });
 
-// ✅ SOLO exportar el schema, NO el model
+//  SOLO exportar el schema, NO el model
 export default categorySchema;

@@ -1,18 +1,18 @@
 import Experience from '../../model/experience.mjs';
 
 const ExperienceMongoRepository = {
-    // ✅ CREATE (ya tienes - mejorar error handling)
+    // CREATE
     async createExperience(data) {
         try {
             const experience = new Experience(data);
             return await experience.save();
         } catch (error) {
             console.log('Error creating experience: ' + error.message);
-            throw error; // ✅ AGREGAR ESTO
+            throw error;
         }
     },
 
-    // ✅ AGREGAR - READ ALL
+    // READ ALL
     async getAll() {
         try {
             console.log('📋 Obteniendo todas las experiencias...');
@@ -26,7 +26,7 @@ const ExperienceMongoRepository = {
         }
     },
 
-    // ✅ AGREGAR - READ BY ID
+    // READ BY ID
     async getById(id) {
         try {
             console.log('🔍 Buscando experiencia por ID:', id);
@@ -39,13 +39,13 @@ const ExperienceMongoRepository = {
         }
     },
 
-    // ✅ AGREGAR - UPDATE
+    // UPDATE
     async update(id, data) {
         try {
             console.log('🔄 Actualizando experiencia ID:', id);
             return await Experience.findByIdAndUpdate(id, data, { 
-                new: true, // Devolver documento actualizado
-                runValidators: true // Ejecutar validaciones de schema
+                new: true,
+                runValidators: true
             })
             .populate('category', 'name icon description')
             .populate('creator', 'name email');
@@ -55,7 +55,7 @@ const ExperienceMongoRepository = {
         }
     },
 
-    // ✅ AGREGAR - DELETE
+    // DELETE
     async delete(id) {
         try {
             console.log('🗑️ Eliminando experiencia ID:', id);
@@ -64,7 +64,18 @@ const ExperienceMongoRepository = {
             console.log('Error deleting experience:', error.message);
             throw error;
         }
-    }
+    },  // ✅ COMA AGREGADA
+
+    // ✅ COUNT BY CREATOR - DENTRO DEL OBJETO
+    async countByCreator(creatorId) {
+        try {
+            console.log(`🔢 Contando experiencias del creador: ${creatorId}`);
+            return await Experience.countDocuments({ creator: creatorId });
+        } catch (error) {
+            console.log('Error counting experiences by creator:', error.message);
+            throw error;
+        }
+    }  
 };
 
 export default ExperienceMongoRepository;

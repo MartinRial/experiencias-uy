@@ -1,21 +1,47 @@
 import mongoose from "mongoose";
 import "dotenv/config";
 
+// Extraer variables de entorno
+const {
+    MONGO_DB_IN_USE,
+    MONGO_LOCAL_URL,
+    MONGO_LOCAL_PORT, 
+    MONGO_LOCAL_DB,
+    MONGO_ATLAS_USER,
+    MONGO_ATLAS_PASSWORD,
+    MONGO_ATLAS_DB,
+    MONGO_ATLAS_CLUSTER
+} = process.env;
+
 let MONGO_URI;
 
-if (process.env.MONGO_DB_IN_USE === "LOCAL") {
-  MONGO_URI = `mongodb://${process.env.MONGO_LOCAL_URL}:${process.env.MONGO_LOCAL_PORT}/${process.env.MONGO_LOCAL_DB}`;
+// ✅ SIMPLIFICADO: Solo dos casos
+if (MONGO_DB_IN_USE === "LOCAL") {
+    // Desarrollo local
+    MONGO_URI = `mongodb://${MONGO_LOCAL_URL}:${MONGO_LOCAL_PORT}/${MONGO_LOCAL_DB}`;
+    console.log('🔧 Usando MongoDB Local - Desarrollo');
 } else {
-  // Mongo Atlas
-  MONGO_URI = `mongodb+srv://${process.env.MONGO_ATLAS_USER}:${process.env.MONGO_ATLAS_PASSWORD}@cluster0.qest2y5.mongodb.net/${process.env.MONGO_ATLAS_DB}?retryWrites=true&w=majority`;
+    // Producción (Vercel) - siempre Atlas
+    MONGO_URI = `mongodb+srv://${MONGO_ATLAS_USER}:${MONGO_ATLAS_PASSWORD}@${MONGO_ATLAS_CLUSTER}.mongodb.net/${MONGO_ATLAS_DB}?retryWrites=true&w=majority&appName=ExperienciasUY`;
+    console.log('☁️ Usando MongoDB Atlas - Producción');
 }
 
 export async function connectMongo() {
-  try {
-    await mongoose.connect(MONGO_URI); // sin opciones deprecated
-    console.log("✅ Conexión a MongoDB establecida:", MONGO_URI);
-  } catch (err) {
-    console.error("❌ Error conectando a Mongo:", err.message);
-    process.exit(1);
-  }
+    try {
+        console.log('🔄 Intentando conexión a MongoDB...');
+        
+        await mongoose.connect(MONGO_URI, {
+            serverSelectionTimeoutMS: 10000,
+            dbName: MONGO_DB_IN_USE === "LOCAL" ? MONGO_LOCAL_DB : MONGO_ATLAS_DB
+        });
+
+        console.log("✅ Conexión a MongoDB establecida");
+        console.log(`📊 Base de datos: ${MONGO_DB_IN_USE === "LOCAL" ? MONGO_LOCAL_DB : MONGO_ATLAS_DB}`);
+        
+    } catch (err) {
+        console.error("❌ Error conectando a MongoDB:", err.message);
+        console.error("🔧 URI intentada:", MONGO_URI.replace(/:[^:@]*@/, ':***@')); // Oculta password
+        console.error("💡 Verificar variables de entorno y conectividad");
+        process.exit(1);
+    }
 }
