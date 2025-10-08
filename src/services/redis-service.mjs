@@ -1,8 +1,16 @@
-// ✅ SOLO IMPORTAR EL CLIENTE CONFIGURADO
-import { redisClient } from "../config/redis-config.mjs";
+// ✅ IMPORTAR LA FUNCIÓN PARA OBTENER EL CLIENTE
+import { getRedisClient } from "../config/redis-config.mjs";
 
 const setValue = async (key, value, expirationInSeconds = null) => {
     try {
+        const redisClient = getRedisClient();
+        
+        // ✅ Verificar que Redis esté disponible
+        if (!redisClient || !redisClient.isOpen) {
+            console.warn(`⚠️ Redis no disponible, no se guardó: ${key}`);
+            return false;
+        }
+        
         const serializedValue = JSON.stringify(value);
         
         if (expirationInSeconds) {
@@ -12,13 +20,24 @@ const setValue = async (key, value, expirationInSeconds = null) => {
             await redisClient.set(key, serializedValue);
             console.log(`✅ Cache guardado: ${key} (sin expiración)`);
         }
+        
+        return true;
     } catch (error) {
         console.error(`❌ Error guardando en cache ${key}:`, error.message);
+        return false;
     }
 };
 
 const getValue = async (key) => {
     try {
+        const redisClient = getRedisClient();
+        
+        // ✅ Si Redis no está disponible, retornar null (cache miss)
+        if (!redisClient || !redisClient.isOpen) {
+            console.warn(`⚠️ Redis no disponible, cache miss: ${key}`);
+            return null;
+        }
+        
         const value = await redisClient.get(key);
         if (value) {
             console.log(`📋 Cache encontrado: ${key}`);
@@ -35,6 +54,14 @@ const getValue = async (key) => {
 
 const deleteValue = async (key) => {
     try {
+        const redisClient = getRedisClient();
+        
+        // ✅ Si Redis no está disponible, no hacer nada
+        if (!redisClient || !redisClient.isOpen) {
+            console.warn(`⚠️ Redis no disponible, no se eliminó: ${key}`);
+            return 0;
+        }
+        
         const result = await redisClient.del(key);
         if (result > 0) {
             console.log(`🗑️ Cache eliminado: ${key}`);
