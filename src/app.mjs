@@ -26,13 +26,6 @@ app.use(cors());
 app.use('/api/', rateLimitMiddleware);
 app.use(xssSanitizer);
 
-// Rutas
-app.use("/api/v1", v1Publicas);
-app.use("/api/v1/experiences", v1Experiences);
-app.use("/api/v1/categories", v1Categories);
-app.use("/api/v1/users", v1Users);
-app.use("/api/v1/bookings", v1Bookings);
-
 // Ruta raíz
 app.get("/", (req, res) => {
     res.json({ 
@@ -41,6 +34,16 @@ app.get("/", (req, res) => {
         version: "1.0.0"
     });
 });
+
+// ✅ RUTAS CORREGIDAS - ORDEN IMPORTANTE:
+// Rutas más específicas PRIMERO
+app.use("/api/v1/experiences", v1Experiences);
+app.use("/api/v1/categories", v1Categories);
+app.use("/api/v1/users", v1Users);
+app.use("/api/v1/bookings", v1Bookings);
+
+// Rutas públicas AL FINAL (para que no capturen todo)
+app.use("/api/v1", v1Publicas);
 
 // Manejo de errores
 app.use(errorHandler);
@@ -53,5 +56,4 @@ app.use((req, res) => {
     });
 });
 
-// ✅ SOLO EXPORTAR (NO HACER LISTEN AQUÍ)
 export default app;

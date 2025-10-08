@@ -1,14 +1,11 @@
-// repositories/user-repository.js
 import userMongoRepository from "./mongo-repository/user-mongo-repository.mjs";
 import 'dotenv/config';
+import { baseConstant } from "../constants/base-constant.mjs";
 
-// ver comentarios en user-repository
 let userRepository;
 
-if (process.env.DB === "mysql") {
-  userRepository = userMongoRepository;
-} else {
-  userRepository = userMongoRepository;
+if (process.env.DB_TYPE == baseConstant.MONGO) {  // ✅ CORREGIR
+    userRepository = userMongoRepository;
 }
 
 export default userRepository;
