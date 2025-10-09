@@ -48,6 +48,18 @@ const ExperienceMongoRepository = {
         }
     },
 
+    // ...existing code...
+    // OBTENER EXPERIENCIAS POR USUARIO (CREADOR)
+    async getByUserId(userId) {
+        try {
+            return await Experience.find({ creator: userId })
+                .populate('category', 'name icon description')
+                .populate('creator', 'name email')
+                .sort({ createdAt: -1 });
+        } catch (error) {
+            throw error;
+        }
+    },
     // DELETE
     async delete(id) {
         try {
