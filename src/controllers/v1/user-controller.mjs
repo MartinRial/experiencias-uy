@@ -1,13 +1,11 @@
 import userRepository from "../../repositories/user-repository.mjs";
+import jwt from "jsonwebtoken";
 
 export const updatePlan = async (req, res) => {
     try {
-        
-        // ✅ OBTENER ID DEL TOKEN JWT (no de params)
         const userId = req.user.id;
-        
-        // ✅ 1. BUSCAR USUARIO ACTUAL
         const user = await userRepository.findUserById(userId);
+        
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -15,18 +13,14 @@ export const updatePlan = async (req, res) => {
             });
         }
         
-        
-        // ✅ 2. VERIFICAR QUE ESTÉ EN PLAN 'PLUS' (según letra)
         if (user.plan !== 'plus') {
             return res.status(400).json({
                 success: false,
                 message: 'Solo usuarios con plan plus pueden actualizar a premium',
-                currentPlan: user.plan,
-                hint: 'Este usuario ya tiene plan premium o un plan inválido'
+                currentPlan: user.plan
             });
         }
         
-        // ✅ 3. ACTUALIZAR A PREMIUM (fijo, según letra)
         const updatedUser = await userRepository.updateUserPlan(userId, 'premium');
         
         if (!updatedUser) {
@@ -36,17 +30,28 @@ export const updatePlan = async (req, res) => {
             });
         }
         
+        // 🔥 GENERAR NUEVO TOKEN CON PLAN ACTUALIZADO
+        const newToken = jwt.sign(
+            { 
+                id: updatedUser._id, 
+                email: updatedUser.email, 
+                role: updatedUser.role,
+                plan: updatedUser.plan // ← Ahora 'premium'
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: '24h' }
+        );
         
-        // ✅ 4. RESPUESTA EXITOSA
         res.json({
             success: true,
             message: 'Plan actualizado exitosamente a premium',
+            token: newToken, // ← Devuelve el nuevo token
             user: {
                 id: updatedUser._id,
                 name: updatedUser.name,
                 email: updatedUser.email,
                 role: updatedUser.role,
-                plan: updatedUser.plan,  // Ahora será 'premium'
+                plan: updatedUser.plan,
                 updatedAt: updatedUser.updatedAt
             }
         });
