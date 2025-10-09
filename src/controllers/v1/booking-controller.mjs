@@ -5,7 +5,6 @@ import { createError } from '../../error/error-utils.mjs';
 
 export const createBooking = async (req, res, next) => {
     try {
-        console.log('📝 Creando nueva reserva...');
         
         const userId = req.user.id;
         const { experienceId, numberOfParticipants, notes } = req.body;  // ✅ CAMBIAR A numberOfParticipants
@@ -62,7 +61,6 @@ export const createBooking = async (req, res, next) => {
         const booking = await bookingRepository.createBooking(bookingData);
         const populatedBooking = await bookingRepository.getBookingById(booking._id);
 
-        console.log('✅ Reserva creada exitosamente');
 
         res.status(201).json({
             success: true,
@@ -71,19 +69,16 @@ export const createBooking = async (req, res, next) => {
         });
 
     } catch (error) {
-        console.error('❌ Error creando reserva:', error.message);
         next(error);
     }
 };
 
 export const getMyBookings = async (req, res, next) => {
     try {
-        console.log('📋 Obteniendo reservas del usuario...');
         
         const userId = req.user.id;
         const bookings = await bookingRepository.getBookingsByUser(userId);
 
-        console.log(`✅ ${bookings.length} reservas encontradas`);
 
         res.json({
             success: true,
@@ -93,14 +88,12 @@ export const getMyBookings = async (req, res, next) => {
         });
 
     } catch (error) {
-        console.error('❌ Error obteniendo reservas:', error.message);
         next(error);
     }
 };
 
 export const cancelBooking = async (req, res, next) => {
     try {
-        console.log('❌ Cancelando reserva...');
         
         const userId = req.user.id;
         const { id } = req.params;
@@ -116,7 +109,6 @@ export const cancelBooking = async (req, res, next) => {
             throw createError('Reserva no encontrada o no te pertenece', 404);
         }
 
-        console.log('✅ Reserva cancelada exitosamente');
 
         res.json({
             success: true,
@@ -125,14 +117,12 @@ export const cancelBooking = async (req, res, next) => {
         });
 
     } catch (error) {
-        console.error('❌ Error cancelando reserva:', error.message);
         next(error);
     }
 };
 
 export const getBookingsByExperience = async (req, res, next) => {
     try {
-        console.log('📊 Obteniendo reservas de experiencia...');
         
         const { experienceId } = req.params;
         const userId = req.user.id;
@@ -154,7 +144,6 @@ export const getBookingsByExperience = async (req, res, next) => {
 
         const bookings = await bookingRepository.getBookingsByExperience(experienceId);
 
-        console.log(`✅ ${bookings.length} reservas encontradas para la experiencia`);
 
         res.json({
             success: true,
@@ -164,7 +153,6 @@ export const getBookingsByExperience = async (req, res, next) => {
         });
 
     } catch (error) {
-        console.error('❌ Error obteniendo reservas de experiencia:', error.message);
         next(error);
     }
 };

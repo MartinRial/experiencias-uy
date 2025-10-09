@@ -3,29 +3,23 @@ import { createError } from "../error/error-utils.mjs";
 
 export const checkExperienceLimit = async (req, res, next) => {
     try {
-        console.log('🔍 Verificando límite de experiencias...');
         
         const userId = req.user.id;
         const userPlan = req.user.plan;
         
-        console.log(`👤 Usuario: ${userId}, Plan: ${userPlan}`);
         
         // ✅ USUARIOS PREMIUM = ILIMITADAS
         if (userPlan === 'premium') {
-            console.log('✅ Usuario premium - Sin límites');
             return next();
         }
         
         // ✅ USUARIOS PLUS = MÁXIMO 10
         if (userPlan === 'plus') {
-            console.log('🔍 Verificando límite para usuario plus...');
             
             // Contar experiencias existentes del usuario
             const experienceCount = await experienceRepository.countByCreator(userId);
-            console.log(`📊 Experiencias actuales: ${experienceCount}/10`);
             
             if (experienceCount >= 10) {
-                console.log('❌ Límite de 10 experiencias alcanzado');
                 
                 // ✅ USAR createError Y next(error):
                 const error = createError(
@@ -49,16 +43,13 @@ export const checkExperienceLimit = async (req, res, next) => {
                 throw error;  // ✅ VA AL ERROR HANDLER
             }
             
-            console.log(`✅ Límite OK - ${experienceCount}/10 experiencias`);
             return next();
         }
         
         // ❌ Plan no reconocido
-        console.log('❌ Plan no reconocido:', userPlan);
         throw createError(`Plan de usuario no válido: ${userPlan}`, 400);
         
     } catch (error) {
-        console.error('💥 Error verificando límites:', error.message);
         next(error);  // ✅ USAR EL ERROR HANDLER
     }
 };

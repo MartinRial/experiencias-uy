@@ -1,7 +1,6 @@
 import xss from "xss";
 
 export const xssSanitizer = (req, res, next) => {
-    console.log('🛡️ Ejecutando sanitización XSS...');
     
     // Función para sanitizar recursivamente todos los valores de un objeto
     const sanitizeObject = (obj) => {
@@ -12,7 +11,6 @@ export const xssSanitizer = (req, res, next) => {
                 
                 // Log si se sanitizó algo
                 if (original !== obj[key]) {
-                    console.log(`🚨 XSS detectado en ${key}: ${original} → ${obj[key]}`);
                 }
             } else if (typeof obj[key] === "object" && obj[key] !== null) {
                 sanitizeObject(obj[key]);
@@ -25,6 +23,5 @@ export const xssSanitizer = (req, res, next) => {
     if (req.params) sanitizeObject(req.params);
     if (req.query) sanitizeObject(req.query);
     
-    console.log('✅ Sanitización XSS completada');
     next();
 };

@@ -26,7 +26,6 @@ const userMongoRepository = {
             delete userCreado._doc.password; // ✅ ELIMINAR PASSWORD
             return userCreado;
         } catch (error) {
-            console.log('No se pudo crear el usuario:', error.message);
             throw error;
         }
     },
@@ -38,13 +37,11 @@ const userMongoRepository = {
 
     // ✅ NUEVO: Obtener usuario por ID sin password (para perfil)
     async findUserById(id) {
-        console.log(`🔍 Buscando usuario por ID: ${id}`);
         return await User.findById(id).select('-password');
     },
 
     // ✅ NUEVO: Actualizar plan del usuario (plus → premium)
     async updateUserPlan(userId, newPlan) {
-        console.log(`📝 Actualizando plan de usuario ${userId} a ${newPlan}`);
         
         const updatedUser = await User.findByIdAndUpdate(
             userId, 
@@ -55,7 +52,6 @@ const userMongoRepository = {
             }
         );
         
-        console.log(`✅ Plan actualizado exitosamente a ${newPlan}`);
         return updatedUser;
     },
 

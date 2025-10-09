@@ -2,14 +2,33 @@ import experienceRepository from "../../repositories/experience-repository.mjs";
 import { getValue, setValue, deleteValue } from "../../services/redis-service.mjs";
 import { createError } from "../../error/error-utils.mjs";
 
+import userRepository from "../../repositories/user-repository.mjs"; // ← Importa el repo de usuarios
+
 export const createExperience = async (req, res, next) => {
     try {
+        // 1. Obtener usuario actualizado
+        const userId = req.user.id;
+        const user = await userRepository.getById(userId);
+
+        // 2. Contar experiencias creadas por el usuario
+        const userExperiences = await experienceRepository.getByUserId(userId);
+        const cantidadExperiencias = userExperiences.length;
+
+        // 3. Validar límite solo si es "plus"
+        if (user.plan === "plus" && cantidadExperiencias >= 10) {
+            return res.status(400).json({
+                success: false,
+                message: "Has alcanzado el límite de 10 experiencias para usuarios plus. Actualiza a premium para experiencias ilimitadas."
+            });
+        }
+
+        // 4. Crear experiencia
         const experience = await experienceRepository.createExperience(req.body);
-        
-        // ✅ INVALIDAR CACHE AL CREAR NUEVA EXPERIENCIA
+
+        // 5. Invalidar cache
         await deleteValue('experiences:all');
-        await deleteValue(`user:${req.user.id}:experience_count`);
-        
+        await deleteValue(`user:${userId}:experience_count`);
+
         return res.status(201).json({
             success: true,
             message: 'Experiencia creada exitosamente',
@@ -27,7 +46,6 @@ export const getAllExperiences = async (req, res, next) => {
         const cachedExperiences = await getValue(cacheKey);
         
         if (cachedExperiences) {
-            console.log('📋 Experiencias obtenidas desde cache');
             return res.json({
                 success: true,
                 source: 'cache',
@@ -36,7 +54,6 @@ export const getAllExperiences = async (req, res, next) => {
         }
         
         // ❌ NO HAY CACHE - CONSULTAR BD
-        console.log('🔍 Consultando experiencias en BD...');
         const experiences = await experienceRepository.getAll();
         
         // ✅ GUARDAR EN CACHE POR 5 MINUTOS
@@ -56,7 +73,6 @@ export const getAllExperiences = async (req, res, next) => {
 export const getExperienceById = async (req, res, next) => {
     try {
         const { id } = req.params;
-        console.log('🔄 Obteniendo experiencia por ID:', id);
         
         // ✅ VALIDAR OBJECTID FORMAT
         if (!id.match(/^[0-9a-fA-F]{24}$/)) {
@@ -68,7 +84,6 @@ export const getExperienceById = async (req, res, next) => {
         const cachedExperience = await getValue(cacheKey);
         
         if (cachedExperience) {
-            console.log('📋 Experiencia obtenida desde cache');
             return res.status(200).json({
                 success: true,
                 source: 'cache',
@@ -108,9 +123,6 @@ export const updateExperience = async (req, res, next) => {
         const { id } = req.params;
         const userId = req.user.id;
         
-        console.log('🔄 Actualizando experiencia:', id);
-        console.log('👤 Usuario:', userId);
-        
         // Verificar que la experiencia existe
         const experience = await experienceRepository.getById(id);
         if (!experience) {
@@ -119,11 +131,9 @@ export const updateExperience = async (req, res, next) => {
         
         // Verificar ownership
         if (experience.creator._id.toString() !== userId.toString()) {
-            console.log('❌ ACCESO DENEGADO - IDs no coinciden');
             throw createError('No tienes permisos para modificar esta experiencia', 403);
         }
          
-        console.log('✅ ACCESO PERMITIDO - Usuario es el creador');
         
         // Actualizar
         const updatedExperience = await experienceRepository.update(id, req.body);
@@ -148,8 +158,7 @@ export const deleteExperience = async (req, res, next) => {
         const { id } = req.params;
         const userId = req.user.id;
         
-        console.log('🔄 Eliminando experiencia:', id);
-        console.log('👤 Usuario:', userId);
+       
         
         // Verificar que la experiencia existe
         const experience = await experienceRepository.getById(id);

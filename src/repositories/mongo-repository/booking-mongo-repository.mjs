@@ -30,7 +30,6 @@ const BookingMongoRepository = {
    
 
 async cancelBooking(bookingId, userId) {
-    console.log("Booking ID:", bookingId, "User ID:", userId);
 
     return await BookingModel.findOneAndUpdate(
         { 

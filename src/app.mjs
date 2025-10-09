@@ -20,13 +20,10 @@ async function initializeApp() {
     if (isInitialized) return;
     
     try {
-        console.log('🚀 Inicializando aplicación...');
         await connectMongo();
         await connectRedis();
         isInitialized = true;
-        console.log('✅ Aplicación inicializada correctamente');
     } catch (error) {
-        console.error('❌ Error inicializando:', error);
         throw error;
     }
 }
@@ -46,7 +43,6 @@ app.use(async (req, res, next) => {
         await initializeApp();
         next();
     } catch (error) {
-        console.error('Error en inicialización:', error);
         return res.status(503).json({
             success: false,
             message: 'Servicio temporalmente no disponible'

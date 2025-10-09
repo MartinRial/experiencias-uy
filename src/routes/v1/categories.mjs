@@ -2,7 +2,6 @@ import express from 'express';
 import { getAllCategories, getCategoryById } from '../../controllers/v1/category-controller.mjs';
 
 const categoriesRouter = express.Router();
-console.log('✅ Ruta de categorías cargada'); // Debug
 
 
 categoriesRouter.get('/', getAllCategories);        // GET /api/v1/categories
