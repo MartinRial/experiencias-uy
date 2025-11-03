@@ -13,7 +13,8 @@ import {
     getAllExperiences, 
     getExperienceById, 
     updateExperience, 
-    deleteExperience
+    deleteExperience,
+    getExperiencesByUser
 } from '../../controllers/v1/experience-controller.mjs';
 import { requireCreator } from '../../middleware/rol-validate-middleware.mjs';
 import { checkExperienceLimit } from '../../middleware/plan-limit-middleware.mjs';
@@ -47,6 +48,12 @@ routes.delete("/:id",
     requireCreator,
     validateRequest(validateGetExperienceById, reqValidate.PARAMS),
     deleteExperience
+);
+// ✅ Obtener todas las experiencias creadas por un usuario específico (solo para creators)
+routes.get(
+  "/user/:userId",
+  validateRequest(validateGetExperienceById, reqValidate.PARAMS), // valida el formato del userId
+  getExperiencesByUser
 );
 
 export default routes;

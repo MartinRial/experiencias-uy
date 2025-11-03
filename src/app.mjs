@@ -23,10 +23,13 @@ async function initializeApp() {
         await connectMongo();
         await connectRedis();
         isInitialized = true;
+        console.log("✅ Mongo y Redis conectados");
     } catch (error) {
+        console.error("❌ Error inicializando servicios:", error.message);
         throw error;
     }
 }
+
 
 const app = express();
 

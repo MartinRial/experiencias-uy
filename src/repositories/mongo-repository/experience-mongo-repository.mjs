@@ -1,5 +1,6 @@
 import Experience from '../../model/experience.mjs';
 
+
 const ExperienceMongoRepository = {
     // CREATE
     async createExperience(data) {
@@ -77,6 +78,16 @@ const ExperienceMongoRepository = {
             throw error;
         }
     }  
+}
+
+export const getByUserId = async (userId) => {
+  try {
+    return await Experience.find({ creator: userId })
+      .populate("category")
+      .sort({ createdAt: -1 });
+  } catch (error) {
+    throw error;
+  }
 };
 
 export default ExperienceMongoRepository;

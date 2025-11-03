@@ -187,4 +187,43 @@ export const deleteExperience = async (req, res, next) => {
     } catch (error) {
         next(error);
     }
+}
+export const getExperiencesByUser = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+
+    // ✅ Validar formato de ObjectId (24 hex chars)
+    if (!userId.match(/^[0-9a-fA-F]{24}$/)) {
+      return res.status(400).json({
+        success: false,
+        message: "El ID de usuario no es válido. Debe ser un ObjectId de MongoDB.",
+      });
+    }
+
+    // ✅ Intentar desde cache
+    const cacheKey = `experiences:user:${userId}`;
+    const cached = await getValue(cacheKey);
+    if (cached) {
+      return res.status(200).json({
+        success: true,
+        source: "cache",
+        experiences: cached,
+      });
+    }
+
+    // ✅ Consultar base de datos
+    const experiences = await experienceRepository.getByUserId(userId);
+
+    // ✅ Guardar en cache (5 min)
+    await setValue(cacheKey, experiences, 300);
+
+    return res.status(200).json({
+      success: true,
+      source: "database",
+      experiences,
+    });
+  } catch (error) {
+    console.error("Error en getExperiencesByUser:", error);
+    next(error);
+  }
 };
