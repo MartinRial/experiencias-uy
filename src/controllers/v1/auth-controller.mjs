@@ -1,44 +1,60 @@
 import jwt from "jsonwebtoken";
 import userRepository from "../../repositories/user-repository.mjs";
 import bcrypt from "bcrypt";
-import 'dotenv/config';
+import "dotenv/config";
 
 const SECRET = process.env.JWT_SECRET;
 
 export async function signup(req, res) {
-    try {
-        const { name, email, password } = req.body;
+  try {
+    const { name, email, password, role } = req.body;
 
-        const existing = await userRepository.findUserByEmail(email);
-        if (existing) return res.status(400).json({ success: false, message: "Email ya registrado" });
+    const existing = await userRepository.findUserByEmail(email);
+    if (existing)
+      return res.status(400).json({ success: false, message: "Email ya registrado" });
 
-        const hashed = await bcrypt.hash(password, 10);
-        const user = await userRepository.create({ name, email, password: hashed });
+    const hashed = await bcrypt.hash(password, 10);
 
-        const userSaved = {
-            id: user._id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
-            plan: user.plan
-        };
+    // 👇 respetar el rol enviado, con validación de seguridad
+    const userRole = role && ["user", "creator"].includes(role) ? role : "creator";
 
-        const token = jwt.sign({ 
-            id: userSaved.id, 
-            email: userSaved.email,
-            role: userSaved.role, 
-            plan: userSaved.plan
-        }, SECRET, { expiresIn: "1h" });
+    const user = await userRepository.create({
+      name,
+      email,
+      password: hashed,
+      role: userRole, // ✅ este campo antes no se estaba pasando
+    });
 
-        res.status(201).json({ 
-            success: true,
-            token,
-            user: userSaved
-        });
-    } catch (err) {
-        res.status(500).json({ success: false, error: err.message });
-    }
+    const userSaved = {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      plan: user.plan,
+    };
+
+    const token = jwt.sign(
+      {
+        id: userSaved.id,
+        email: userSaved.email,
+        role: userSaved.role,
+        plan: userSaved.plan,
+      },
+      SECRET,
+      { expiresIn: "1h" }
+    );
+
+    res.status(201).json({
+      success: true,
+      token,
+      user: userSaved,
+    });
+  } catch (err) {
+    console.error("❌ Error en signup:", err);
+    res.status(500).json({ success: false, error: err.message });
+  }
 }
+
 
 export async function login(req, res) {
     try {

@@ -1,0 +1,401 @@
+DISEÑO DE APLICACIONES 
+clase diseño apl 1-10
+
+clases relaciones, multiplicidad y navegación 
+
+nombre de métodos con su firma públicos o privados, refinar el diagrama lo hace mas profesional, la letra no pide pero es super recomendable armar un diagrama extenso, en el obl solo pide la nav, relaciones etc, pero tenemos que poner métodos para ser mas pro ;) !!
+
+al hacer esto el profe da mejor feedback, mas claro lo que hace cada clase y sus responsabilidades.
+
+
+2 login 2 controlers? indagar.
+
+
+interface se comparta similar a una clase abstracta, una interfaz ni puede tener atributos ni métodos concretos, solo métodos abstractos, a lo sumo podría tener definido alguna const
+
+cuando usar interfaz o cuando una clase abstracta?
+si tengo una avstraccion donde ya se que tengo métodos concretos que puedo impl en esa clase abtracta es un motivo de usar una clase abtracta en lugar de interfaz?
+
+métodos con cuerpo de métodos definidos una clase abstracta para no repetir código?
+
+la interfaz tiene métodos abstractos, quien implementa dicha interfaz debe implementar estos métodos abstr
+
+"Una interfaz sirve para tener HERENCIA MÚLTIPLE y permite POLIMORFISMO"
+
+
+VER EJERCICIO BARRERA TREN POLIMORFISMO PAPEL Y LAPIZ REPASAR .....
+
+REPASAR INTERFAZ, VER POWERPOINT RESUMIR,
+
+
+
+
+FULL STACK <<<<<<<<<<<
+CLASE 20-10
+
+parciales ejercicios y preguntas teorícas
+
+
+CLASE DE FORUMLARIO, ROUTES, thunkAPI y mapa según ubicación del usuario(en mi caso experiencias)
+
+
+slice > rebanadas de pizzas?
+uso axios (npm install axios)
+ 
+
+spinner estado de carga ruedita.
+
+
+hacer un componente ya que las librerías a veces se rompen.
+botón customizado para tener uno propio.
+
+
+
+reducers, extra reducers builder (fetch user)
+
+
+hook? use. use. coustom hooks, crear el nuestro propio ya que un hooks no se pueda usar en uina función
+
+HTML crear un dashborar con todos los componentes que usaremos y estilos.
+crear el componente entero? y luego desmenuzar? grafica también va (componentw reutiizable) mas adelante
+
+
+
+ver código de userThunk.js , userSlice, extra reducers que es cada caso "en caso que, en caso que en caso que"?> para el obligatorio suma los extra reducers
+
+en contenido.jsc carga de tareas y usarios,¿ si todo sale bien el redux debe cargarser?
+
+
+ver app.jsx miComponete, algo similar a rutas? consultar
+
+
+
+
+
+
+
+
+
+CLASE FULL STACK 22-10 rafce componentes crear minima estructura.
+
+
+
+Rutas; instalar ruta  npm i react-router-dom 
+
+
+
+
+creamos el Dashboard en lugar de Contenido
+Agregamos el local storage en Login.jsx
+y guardamos el token.
+
+llamariamios a la api si sale todo bien nos devuelve el token y el id user
+
+consejo del app.jsx del set logueado.
+
+Routes.jsx
+
+login registro dashboard y ruta extra por si no entre en nignuna... para el obl 
+
+librería kley cloac para el login ver y estaría buenio usarlo es mas pro
+
+
+
+
+
+
+
+CLASE DISEÑO APLICACION 23.10
+
+dtos en login ver* no usar tal vez
+
+armar diagrama clases relaciones fachada controladores dtos servicios, faltan patrones para algunos CU, comenzar a armar diagrama
+
+
+PATRON OBSERVER REFRESCO AUTOMATICA DE LAS  ULTIMO TEMA EN VER (PUNTO 4 DEL OLBIFATORIO) INTERFAZ WEB
+
+LA INFORMACION DE TODAS LAS VISTAS DEVE REFRESCARSE AUTOMATICAMRENTE <
+
+clases sin atributos y solo métodos podría verse de usar una interfaz.
+
+
+en interfaces ver override caso pato que no vuela ni hace cuack
+
+patron STRATEGY-----------------------------------------
+
+En lugar de que cada pato implemente directamente cómo vuela y cómo grazna, la clase abstracta Pato delegará esos comportamientos en dos interfaces:
+
+heredando y componiendo pato compone forma de volar y forma de graznar
+
+ya de paso vimos el patron null objet pattern
+
+
+cada strategy tiene distintas data la cual se pasa por parámetro en execute(data)
+
+
+ejercicio agenda 1 y 2 lo vimos hace unas clases e implementamos, logout se hizo la clase pasada http sesión proteger rutas
+
+Se subio agenda version 2, en la cual aparecen ahora usuarios administradores ver letra negrita del ejercicio, se agrega que el caso de login de agenda es explicito onda no deben logearse admin como usuarios()algo asi, el CU es similar al de login de usuario pero solo para administradores. y este CU retorna otro CU como el de USUARIO CONECTADOS, VER LE CAOS DE CANTIDAD DE LOG DE PERFIL SEGUN ROL
+
+VER USUARIOS CONECTADOS >
+
+punto 4 usuarios pueden logerase n veces y otros una vez pareciod al obligatorio...
+
+
+DTOS saber lo que la interfaz necesita para diseñar los dtos 
+
+PRACTICAR AGENDA !!!!!!!!!!!!!!!!!!!!!!!!!!!!!! ;)
+PROXIMA SEMANA VEREMS LOS PATRONES NECESARIOS PARA EL OBLIGATORIO.
+
+ver últimos 5 min de la clase comunicación del diagrama entre clases, vamos arriba!
+
+
+
+
+
+CLASE FULL STACK 27-10
+
+
+
+toastify ventans al costado? ver (bievenido, algún error)
+hoy vemos mapa searc, haremos un filtro de tareas.
+
+los hooks van dentro de un componente, o dentro de otro hooks,
+
+usando thunks o llamadas síncronas o async=v ver todoslice y userslice.
+
+transformamos los id de usuarios en nombres
+transformamos los id en nombre(de lista usuario) usando .map
+
+
+-editar
+
+-filtrado
+
+-mapa ponerlo en assets y en compoenete en mapa< INSTALAR npm i react-leaflet leaflet
+ 
+
+
+
+npm audit fix???
+en leasleft investigas mas opciones del mapa es buena.
+
+
+
+
+
+
+
+
+CLASE DISEÑO APLICACIONES 28/10:
+
+CONTROLADOR CONTROLA EL ESTADO DE SESION? con @scope?
+
+EN INICIALIZAR VISTA PASAMOS UN USUARIO VER <  linea 34 controladorContactos.
+
+controlador base que herede y encapsular el login?
+
+
+STRATEGY patron de diseño de comportamiento, familia de algoritmos, cada algoritmo se convierte en una estrategia concreta, cada estrategia concreta representa cada algoritmo, no se conocen entre los algoritmos, puede ser clase abstracta o una interfaz
+armar el diagrama completo con lo necesario para no cometer errores en código= métodos en las clases total.
+métodos con sus parámetros.
+
+
+
+STATE patron de diseño - 
+
+patron de diseño de comportamiento, que permite a un objeto alterar su comportamiento  cuando su estado interno cambia, parece como si el objeto cambiara su clase
+
+los estados concretos se conocen entre si, a diferencia de strategy que no se conocen avieruga.
+
+maquina de estado, desparecen enum if switch, ((((cambia el estado cambia lo que responde))))
+
+en el power pointm analizo que:
+cada estado tiene sus métodos, lo que corresponde al estado apagado corresponda a lo que hace apagado, estado encendido lo que hace ese estado etc etc.
+
+estado del usuario state.
+
+
+en stteggy las estregias concretas no se concoen entre si pero aquí se concoen por que manbejan las transiciones ver power point <
+
+
+
+
+cada uno de los estados concretos maneja ttransiciones, todo lo que sea depejdiente del estado automóvil se lo pateo al estado, adicionalmente hay qiue tener en cuenta, los estados necesitan acceder al contexto clase principal""
+
+el new representa las dependencias entre estados .. 
+
+ver lo que dijo del obligatorio, "donde tengo por ahi un autovil, a que me lleva eso"?
+
+
+el contexto tiene un cambiarestado para controlar que estado se ejecut
+
+las relaciones de depdencencia entre estadosconcretos, ya que alguna vez uno instanciaria a otra y se lo pasara al contexto.
+
+
+strategy resuelve un algoritmo concreto, state representa una maquina de estado donde podemos cambiar los estados,"reorganiza el código".
+
+state resuelve sus estados de forma interna se resuelven dentro de la representación  de esa maquina d e estado""
+
+
+en las precargas cargamos los estados en servicios usuarios.
+
+
+cu cambiar estado propietario punto 5 alteriativo, si quieren cambiar el estado por el mismo que ya esta deberíamos tirar una excepción. podría ser en el propietario largar la excepción ya que propietario conoce a usuario.
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+CLASE 29/10 FULL STACK:
+
+
+librería i18n validación
+nav link, si esta activa hace algo EJEMOLO si esta activo color red.
+
+
+npm i react-toastify y agregamos el main.jsx con provider similar iría el <ToastContainer> 
+
+COMO EL toast.succes ("Bienvenido") que sale un cartelito en costado.
+
+npm i formik
+npm i yup
+
+useFormik
+luego de mandar formulario limpiar los campos.
+errors, touched, handleChange (y sacamos el handle que tenia antes),handlSubmit
+
+cuando hay un error en email y touched.mail (el mail esta tocado")<p>Error em el mail</p>
+errors.email && tocuhed.pasword && <<p>Error em el mail</p>
+
+el formik se encarga del handle -averiguar repaso-
+
+
+creamos loginSchema
+import * as Yup from `yup`
+
+expresiones regulares simples validamos el login, buena practica.
+
+oblig, validar en lo posible lo mismo en ambos lados, front  y back <<<
+
+
+ahora veremos de usar el use formik, e iremos directamente contra el formulario y veremos la traducción?
+
+instalar librería de traducción i18? npm i i18nextsi usamos formik me ahorro codigo? ejemplo usar el handle etc? explicame que es formik y beneficios de usarb
+
+
+
+npm install --save-dev jest @testing-library/react @testing-library/jest-dom babel-jest @babel/preset-env @babel/preset-react jest-environment-jsdom
+
+npm install i18next react-i18next
+
+import i18 en main.jsx.
+
+cambio de idioma Welcome/Bienvenido
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CLASE 30/10 DISEÑO APLICACIONES:
+
+LOS 2 TIPOS DE LOGIN IGUAL QUE EL OBLIGATORIO.
+
+USUARIOS CONTECTADOS = SEGUIMIENTO DE USUARIOS AUTENTICADOS QUIENES ESTAN EN ESTE MOMENTO? PARA VER SI LOS DEJAMOS ENTRAR O NO.
+
+
+template method > patron de diseño de comportamiento, voy a tener un método, template method donde va a estar todo el esqueleto del algoritmo, en este caso el login : Busco Usuario por nombre, verifico crecenciales, guarda estado de usuario en HTTPSession, redirige a donde corresponda.
+permite que las subclases override de los métodos.
+
+la clase abstracta define el templateMethod() aquí dentro verifica y ejecuta según condición, y desde las clases concretas(hijas) podemos sobrescribir los métodos que están por fuera del templateMethod()
+
+LOGOUT también hago un template method
+
+VA EN PARCIAL PUEDE APARECER TENERLO CLARO EL PATRON TEMPLATE METDHOD()------------------
+
+
+
+
+
+
+
+clase 03.11 FULL STACK
+veremos el tema de las img https://cloudinary.com/ crear cuenta 
+
+
+
+
+
+
+
+
+
+
+
+CLASE 04-11 DISEÑO APLICACIONES :
+
+En este diseño, el patrón Template Method se aplica dentro del ControladorLogin, donde el método login() define el flujo general del proceso de autenticación.
+
+
+@RestController
+@RequestMapping("/acceso")
+public class ControladorLogin {
+    
+    @PostMapping("/login")
+    public List<Respuesta> loginPropietario(HttpSession sesionHttp, @RequestParam String nombre, @RequestParam String contrasenia) throws AgendaException {
+
+        Usuario usuarioLogueado  = FachadaServicios.getInstancia().login(nombre, contrasenia);
+        sesionHttp.setAttribute("usuarioAgenda", usuarioLogueado);
+        return Respuesta.lista(new Respuesta("loginExitoso", "menu.html"));
+    }
+
+
+}
+
+
+logout distintos también? según el usuario?
+
+
+CLASE todo lo publico de los controladores debe retortnar lista de respuestas ..
+
+es obligatorio el uso de librería web ya que esta espera respuesta, todo lo publico en los controladores debe ser un LIST DE RESPUESTA, lo privado es otra historia.
+
+consejo sobre stretgy que no tenga varios atributos sueltos, pero el nuestro es correcto.
+
+en strategy el contexto puede yrecibir el contexto de lestado
+quien sea la clase contexto puede moficiar el resultado ver la clase principio .
+
+Agenda version 3 mañana y jueves días claves para reforzarlo!!!! un paso a la vez.
+
+
+
+
+
+
+
+
+
+
+
+
+
