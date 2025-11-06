@@ -5,39 +5,48 @@ import { createError } from "../../error/error-utils.mjs";
 import userRepository from "../../repositories/user-repository.mjs"; // ← Importa el repo de usuarios
 
 export const createExperience = async (req, res, next) => {
-    try {
-        // 1. Obtener usuario actualizado
-        const userId = req.user.id;
-        const user = await userRepository.getById(userId);
+  try {
+    // 1️⃣ Obtener el usuario logueado
+    const userId = req.user.id;
+    const user = await userRepository.getById(userId);
 
-        // 2. Contar experiencias creadas por el usuario
-        const userExperiences = await experienceRepository.getByUserId(userId);
-        const cantidadExperiencias = userExperiences.length;
+    // 2️⃣ Contar experiencias creadas por el usuario
+    const userExperiences = await experienceRepository.getByUserId(userId);
+    const cantidadExperiencias = userExperiences.length;
 
-        // 3. Validar límite solo si es "plus"
-        if (user.plan === "plus" && cantidadExperiencias >= 10) {
-            return res.status(400).json({
-                success: false,
-                message: "Has alcanzado el límite de 10 experiencias para usuarios plus. Actualiza a premium para experiencias ilimitadas."
-            });
-        }
-
-        // 4. Crear experiencia
-        const experience = await experienceRepository.createExperience(req.body);
-
-        // 5. Invalidar cache
-        await deleteValue('experiences:all');
-        await deleteValue(`user:${userId}:experience_count`);
-
-        return res.status(201).json({
-            success: true,
-            message: 'Experiencia creada exitosamente',
-            data: experience
-        });
-    } catch (error) {
-        next(error);
+    // 3️⃣ Validar límite solo si es "plus"
+    if (user.plan === "plus" && cantidadExperiencias >= 10) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Has alcanzado el límite de 10 experiencias para usuarios plus. Actualiza a premium para experiencias ilimitadas.",
+      });
     }
+
+    // 4️⃣ Agregar el creador al body antes de guardar
+    const experienceData = {
+      ...req.body,
+      creator: userId, // ✅ aquí se asocia la experiencia al usuario logueado
+    };
+
+    // 5️⃣ Crear experiencia
+    const experience = await experienceRepository.createExperience(experienceData);
+
+    // 6️⃣ Invalidar cache
+    await deleteValue("experiences:all");
+    await deleteValue(`user:${userId}:experience_count`);
+
+    // 7️⃣ Responder
+    return res.status(201).json({
+      success: true,
+      message: "Experiencia creada exitosamente",
+      data: experience,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
+
 
 export const getAllExperiences = async (req, res, next) => {
     try {
