@@ -1,4 +1,4 @@
-import { createImage, deleteImage } from "../services/image-service.mjs";
+import { createImage, deleteImage } from "../../services/image-service.mjs";
 
 // Subida tradicional (si usás multer en local)
 export const uploadImage = async (req, res) => {
