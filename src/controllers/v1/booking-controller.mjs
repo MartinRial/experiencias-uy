@@ -7,7 +7,7 @@ export const createBooking = async (req, res, next) => {
     try {
         
         const userId = req.user.id;
-        const { experienceId, numberOfParticipants, notes } = req.body;  // ✅ CAMBIAR A numberOfParticipants
+        const { experienceId, numberOfParticipants, notes } = req.body;  // CAMBIAR A numberOfParticipants
 
         // Validar ObjectId
         if (!experienceId?.match(/^[0-9a-fA-F]{24}$/)) {
