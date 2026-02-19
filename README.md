@@ -1,10 +1,10 @@
-este es el readme del backend # 🌎 Experiencias UY — API REST
+ Experiencias UY — API REST
 
 > API REST para la gestión de experiencias turísticas en Uruguay. Permite a creadores publicar experiencias y a usuarios descubrirlas y reservarlas.
 
 ---
 
-## 📋 Tabla de Contenidos
+##  Tabla de Contenidos
 
 - [Descripción](#descripción)
 - [Stack Tecnológico](#stack-tecnológico)
@@ -139,7 +139,7 @@ El caché Redis se consulta en el controlador **antes** de ir a la base de datos
 
 ## Endpoints de la API
 
-### 🔓 Públicos — Autenticación
+###  Públicos — Autenticación
 
 | Método | Endpoint | Descripción |
 |---|---|---|
@@ -214,7 +214,7 @@ El caché Redis se consulta en el controlador **antes** de ir a la base de datos
 
 ---
 
-### 📅 Reservas (requiere JWT)
+###  Reservas (requiere JWT)
 
 | Método | Endpoint | Descripción |
 |---|---|---|
@@ -240,7 +240,7 @@ El caché Redis se consulta en el controlador **antes** de ir a la base de datos
 
 ---
 
-### 👤 Usuarios (requiere JWT + rol `creator`)
+###  Usuarios (requiere JWT + rol `creator`)
 
 | Método | Endpoint | Descripción |
 |---|---|---|
@@ -255,7 +255,7 @@ El caché Redis se consulta en el controlador **antes** de ir a la base de datos
 
 ---
 
-### 🖼️ Imágenes
+###  Imágenes
 
 | Método | Endpoint | Descripción |
 |---|---|---|
@@ -354,8 +354,6 @@ CLOUDINARY_API_SECRET=tu_api_secret
 PORT=3000
 NODE_ENV=development
 ```
-
-> ⚠️ **Nunca subas tu `.env` al repositorio.** Agrega `.env` a tu `.gitignore`.
 
 ---
 
