@@ -15,14 +15,14 @@ export async function signup(req, res) {
 
     const hashed = await bcrypt.hash(password, 10);
 
-    // 👇 respetar el rol enviado, con validación de seguridad
+    //  respetar el rol enviado, con validación de seguridad
     const userRole = role && ["user", "creator"].includes(role) ? role : "creator";
 
     const user = await userRepository.create({
       name,
       email,
       password: hashed,
-      role: userRole, // ✅ este campo antes no se estaba pasando
+      role: userRole, //  este campo antes no se estaba pasando
     });
 
     const userSaved = {
@@ -50,7 +50,7 @@ export async function signup(req, res) {
       user: userSaved,
     });
   } catch (err) {
-    console.error("❌ Error en signup:", err);
+    console.error("Error en signup:", err);
     res.status(500).json({ success: false, error: err.message });
   }
 }
