@@ -6,15 +6,15 @@ import userRepository from "../../repositories/user-repository.mjs"; // ← Impo
 
 export const createExperience = async (req, res, next) => {
   try {
-    // 1️⃣ Obtener el usuario logueado
+    // 1️ Obtener el usuario logueado
     const userId = req.user.id;
     const user = await userRepository.getById(userId);
 
-    // 2️⃣ Contar experiencias creadas por el usuario
+    // 2️ Contar experiencias creadas por el usuario
     const userExperiences = await experienceRepository.getByUserId(userId);
     const cantidadExperiencias = userExperiences.length;
 
-    // 3️⃣ Validar límite solo si es "plus"
+    // 3️ Validar límite solo si es "plus"
     if (user.plan === "plus" && cantidadExperiencias >= 10) {
       return res.status(400).json({
         success: false,
@@ -23,20 +23,20 @@ export const createExperience = async (req, res, next) => {
       });
     }
 
-    // 4️⃣ Agregar el creador al body antes de guardar
+    //  Agregar el creador al body antes de guardar
     const experienceData = {
       ...req.body,
-      creator: userId, // ✅ aquí se asocia la experiencia al usuario logueado
+      creator: userId, //  aquí se asocia la experiencia al usuario logueado
     };
 
-    // 5️⃣ Crear experiencia
+    //  Crear experiencia
     const experience = await experienceRepository.createExperience(experienceData);
 
-    // 6️⃣ Invalidar cache
+    //  Invalidar cache
     await deleteValue("experiences:all");
     await deleteValue(`user:${userId}:experience_count`);
 
-    // 7️⃣ Responder
+    //  Responder
     return res.status(201).json({
       success: true,
       message: "Experiencia creada exitosamente",
@@ -50,7 +50,7 @@ export const createExperience = async (req, res, next) => {
 
 export const getAllExperiences = async (req, res, next) => {
     try {
-        // ✅ INTENTAR DESDE CACHE PRIMERO
+        //  INTENTAR DESDE CACHE PRIMERO
         const cacheKey = 'experiences:all';
         const cachedExperiences = await getValue(cacheKey);
         
@@ -62,10 +62,10 @@ export const getAllExperiences = async (req, res, next) => {
             });
         }
         
-        // ❌ NO HAY CACHE - CONSULTAR BD
+        //  NO HAY CACHE - CONSULTAR BD
         const experiences = await experienceRepository.getAll();
         
-        // ✅ GUARDAR EN CACHE POR 5 MINUTOS
+        //  GUARDAR EN CACHE POR 5 MINUTOS
         await setValue(cacheKey, experiences, 300);
         
         res.json({
@@ -83,12 +83,12 @@ export const getExperienceById = async (req, res, next) => {
     try {
         const { id } = req.params;
         
-        // ✅ VALIDAR OBJECTID FORMAT
+        //  VALIDAR OBJECTID FORMAT
         if (!id.match(/^[0-9a-fA-F]{24}$/)) {
             throw createError('ID debe ser un ObjectId válido de MongoDB (24 caracteres hexadecimales)', 400);
         }
         
-        // ✅ CACHE INDIVIDUAL POR EXPERIENCIA
+        //  CACHE INDIVIDUAL POR EXPERIENCIA
         const cacheKey = `experience:${id}`;
         const cachedExperience = await getValue(cacheKey);
         
@@ -107,7 +107,7 @@ export const getExperienceById = async (req, res, next) => {
             throw createError('Experiencia no encontrada', 404);
         }
         
-        // ✅ GUARDAR EN CACHE POR 10 MINUTOS
+        //  GUARDAR EN CACHE POR 10 MINUTOS
         await setValue(cacheKey, experience, 600);
         
         return res.status(200).json({
@@ -118,7 +118,7 @@ export const getExperienceById = async (req, res, next) => {
         });
         
     } catch (error) {
-        // ✅ MANEJO ESPECÍFICO DE CastError (Mongoose)
+        //  MANEJO ESPECÍFICO DE CastError (Mongoose)
         if (error.name === 'CastError') {
             return next(createError('ID inválido. Debe ser un ObjectId de MongoDB válido', 400));
         }
@@ -147,7 +147,7 @@ export const updateExperience = async (req, res, next) => {
         // Actualizar
         const updatedExperience = await experienceRepository.update(id, req.body);
         
-        // ✅ INVALIDAR CACHE AL ACTUALIZAR
+        //  INVALIDAR CACHE AL ACTUALIZAR
         await deleteValue('experiences:all');
         await deleteValue(`experience:${id}`);
         
@@ -183,7 +183,7 @@ export const deleteExperience = async (req, res, next) => {
         // Eliminar
         await experienceRepository.delete(id);
         
-        // ✅ INVALIDAR CACHE AL ELIMINAR
+        //  INVALIDAR CACHE AL ELIMINAR
         await deleteValue('experiences:all');
         await deleteValue(`experience:${id}`);
         await deleteValue(`user:${userId}:experience_count`);
@@ -201,7 +201,7 @@ export const getExperiencesByUser = async (req, res, next) => {
   try {
     const { userId } = req.params;
 
-    // ✅ Validar formato de ObjectId (24 hex chars)
+    //  Validar formato de ObjectId (24 hex chars)
     if (!userId.match(/^[0-9a-fA-F]{24}$/)) {
       return res.status(400).json({
         success: false,
@@ -209,7 +209,7 @@ export const getExperiencesByUser = async (req, res, next) => {
       });
     }
 
-    // ✅ Intentar desde cache
+    //  Intentar desde cache
     const cacheKey = `experiences:user:${userId}`;
     const cached = await getValue(cacheKey);
     if (cached) {
@@ -220,10 +220,10 @@ export const getExperiencesByUser = async (req, res, next) => {
       });
     }
 
-    // ✅ Consultar base de datos
+    //  Consultar base de datos
     const experiences = await experienceRepository.getByUserId(userId);
 
-    // ✅ Guardar en cache (5 min)
+    //  Guardar en cache (5 min)
     await setValue(cacheKey, experiences, 300);
 
     return res.status(200).json({
