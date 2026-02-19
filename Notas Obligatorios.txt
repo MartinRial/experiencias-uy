@@ -1,3 +1,0 @@
-Notas Obligatorios
-
-en full stack quede con el tema de ver las experiencias de forma mas prolija, validar que el usuario con su rol se carguen, cada experiencia tiene que tener su categoría,
