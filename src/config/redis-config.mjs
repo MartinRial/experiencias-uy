@@ -4,12 +4,12 @@ let redisClient = null;
 let isConnecting = false;
 
 export const connectRedis = async () => {
-  // ✅ Si ya está conectado, reutilizar
+  //  Si ya está conectado, reutilizar
   if (redisClient && redisClient.isOpen) {
     return redisClient;
   }
 
-  // ✅ Si está conectando, esperar
+  //  Si está conectando, esperar
   if (isConnecting) {
     await new Promise(resolve => setTimeout(resolve, 100));
     return redisClient;
@@ -21,7 +21,7 @@ export const connectRedis = async () => {
     redisClient = redis.createClient({
       url: process.env.REDIS_URL,
       socket: {
-        // ✅ Configuración para serverless
+        //  Configuración para serverless
         reconnectStrategy: false, // No reconectar automáticamente
         connectTimeout: 5000,
       },
@@ -39,19 +39,19 @@ export const connectRedis = async () => {
   } catch (err) {
     isConnecting = false;
     
-    // ✅ NO hacer process.exit en serverless
+    //  NO hacer process.exit en serverless
     // La app debe seguir funcionando sin Redis
     redisClient = null;
     return null;
   }
 };
 
-// ✅ Exportar función para obtener el cliente
+//  Exportar función para obtener el cliente
 export const getRedisClient = () => {
   return redisClient;
 };
 
-// ✅ Función para cerrar conexión (útil en serverless)
+//  Función para cerrar conexión (útil en serverless)
 export const disconnectRedis = async () => {
   if (redisClient && redisClient.isOpen) {
     try {
