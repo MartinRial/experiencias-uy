@@ -175,7 +175,7 @@ El caché Redis se consulta en el controlador **antes** de ir a la base de datos
 
 ---
 
-### 📚 Categorías (público, sin auth)
+### Categorías (público, sin auth)
 
 | Método | Endpoint | Descripción |
 |---|---|---|
@@ -184,7 +184,7 @@ El caché Redis se consulta en el controlador **antes** de ir a la base de datos
 
 ---
 
-### 🌄 Experiencias (requiere JWT)
+### Experiencias (requiere JWT)
 
 | Método | Endpoint | Rol requerido | Descripción |
 |---|---|---|---|
