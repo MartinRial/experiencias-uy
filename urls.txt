@@ -1,3 +1,0 @@
-Postman public doc: https://documenter.getpostman.com/view/47009306/2sB3QKrVGw
-
-Vercel (producción): https://experiencias-uy.vercel.app
