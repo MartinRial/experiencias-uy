@@ -5,7 +5,7 @@ Content-Type: application/json
 {
     "name": "Mauricio",
     "email": "mauricio@example.com",
-    "password": "password123"
+    "password": "{{$processEnv EXPERIENCIAS_PASSWORD}}"
 }
 
 ### Login (OBTENER TOKEN FRESCO)
@@ -14,7 +14,7 @@ Content-Type: application/json
 
 {
     "email": "thia@example.com",
-    "password": "password123"
+    "password": "{{$processEnv EXPERIENCIAS_PASSWORD}}"
 }
 
 ### Ver todas las categorías (PÚBLICO)
@@ -22,11 +22,11 @@ GET http://localhost:3000/api/v1/categories
 
 ### Ver mi perfil actual
 GET http://localhost:3000/api/v1/users/profile
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTFmODUxNWYyYjA0ODg4NDFiNzBhYyIsImVtYWlsIjoidGhpYUBleGFtcGxlLmNvbSIsInBsYW4iOiJwcmVtaXVtIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTk3NzQ0MjcsImV4cCI6MTc1OTc3ODAyN30.lbM4KdYcbleCRwYeTl2aOuTZVNlWWqkwrXYnyVfgyeo
+Authorization: Bearer {{$processEnv EXPERIENCIAS_CREATOR_TOKEN}}
 
 ### Actualizar Plan Usuario (SIN BODY - UPGRADE AUTOMÁTICO)
 PATCH http://localhost:3000/api/v1/users/update-plan
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTFmODUxNWYyYjA0ODg4NDFiNzBhYyIsImVtYWlsIjoidGhpYUBleGFtcGxlLmNvbSIsInBsYW4iOiJwcmVtaXVtIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTk3NzQ0MjcsImV4cCI6MTc1OTc3ODAyN30.lbM4KdYcbleCRwYeTl2aOuTZVNlWWqkwrXYnyVfgyeo
+Authorization: Bearer {{$processEnv EXPERIENCIAS_CREATOR_TOKEN}}
 
 ### Login OTRA VEZ (DESPUÉS DEL UPGRADE)
 POST http://localhost:3000/api/v1/login
@@ -34,13 +34,13 @@ Content-Type: application/json
 
 {
     "email": "thia@example.com",
-    "password": "password123"
+    "password": "{{$processEnv EXPERIENCIAS_PASSWORD}}"
 }
 
 ### Crear experiencia (CON TOKEN PREMIUM ACTUALIZADO)
 POST http://localhost:3000/api/v1/experiences
 Content-Type: application/json
-Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
+Authorization: Bearer {{$processEnv EXPERIENCIAS_CREATOR_TOKEN}}
 
 {
     "title": "Pesca deportiva en lugares especiales de Maldonado",
@@ -54,24 +54,21 @@ Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
     "price": 2500,
     "capacity": 8,
     "category": "68dad71494de52b7311faa1a",
-    "images": [
-        "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800",
-        "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800"
-    ]
+    "images": []
 }
 
 ### Ver todas las experiencias
 GET http://localhost:3000/api/v1/experiences
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTFmODUxNWYyYjA0ODg4NDFiNzBhYyIsImVtYWlsIjoidGhpYUBleGFtcGxlLmNvbSIsInBsYW4iOiJwcmVtaXVtIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTk5MzE1MjMsImV4cCI6MTc1OTkzNTEyM30.uUl3rw0lqzxW2LfBNuqtgEdVIu2U-hc--Mzj_6qt7gk
+Authorization: Bearer {{$processEnv EXPERIENCIAS_CREATOR_TOKEN}}
 
 ### Ver experiencia por ID
 GET http://localhost:3000/api/v1/experiences/EXPERIENCE_ID_CREADA
-Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
+Authorization: Bearer {{$processEnv EXPERIENCIAS_CREATOR_TOKEN}}
 
 ### Actualizar experiencia
 PUT http://localhost:3000/api/v1/experiences/EXPERIENCE_ID_CREADA
 Content-Type: application/json
-Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
+Authorization: Bearer {{$processEnv EXPERIENCIAS_CREATOR_TOKEN}}
 
 {
     "title": "Pesca deportiva premium actualizada",
@@ -85,14 +82,14 @@ Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
 
 ### Eliminar experiencia
 DELETE http://localhost:3000/api/v1/experiences/EXPERIENCE_ID_PARA_ELIMINAR
-Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
+Authorization: Bearer {{$processEnv EXPERIENCIAS_CREATOR_TOKEN}}
 
 ### ========== SISTEMA DE RESERVAS ==========
 
 ### Crear Reserva
 POST http://localhost:3000/api/v1/bookings
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTFmODUxNWYyYjA0ODg4NDFiNzBhYyIsImVtYWlsIjoidGhpYUBleGFtcGxlLmNvbSIsInBsYW4iOiJwcmVtaXVtIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTk5MzE1MjMsImV4cCI6MTc1OTkzNTEyM30.uUl3rw0lqzxW2LfBNuqtgEdVIu2U-hc--Mzj_6qt7gk
+Authorization: Bearer {{$processEnv EXPERIENCIAS_USER_TOKEN}}
 
 {
     "experienceId": "68e44d9eeca53cf2fd635692",
@@ -102,12 +99,12 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTFmODUxN
 
 ### Ver mis reservas
 GET http://localhost:3000/api/v1/bookings/my-bookings
-Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
+Authorization: Bearer {{$processEnv EXPERIENCIAS_USER_TOKEN}}
 
 ### Cancelar reserva
 PATCH http://localhost:3000/api/v1/bookings/68e66cbdc30083c637baefdf/cancel
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY4ZTFmODUxNWYyYjA0ODg4NDFiNzBhYyIsImVtYWlsIjoidGhpYUBleGFtcGxlLmNvbSIsInBsYW4iOiJwcmVtaXVtIiwicm9sZSI6ImNyZWF0b3IiLCJpYXQiOjE3NTk5MzE1MjMsImV4cCI6MTc1OTkzNTEyM30.uUl3rw0lqzxW2LfBNuqtgEdVIu2U-hc--Mzj_6qt7gk
+Authorization: Bearer {{$processEnv EXPERIENCIAS_USER_TOKEN}}
 
 ### Ver reservas de mi experiencia
 GET http://localhost:3000/api/v1/bookings/experience/EXPERIENCE_ID_CREADA
-Authorization: Bearer TOKEN_DEL_SEGUNDO_LOGIN
+Authorization: Bearer {{$processEnv EXPERIENCIAS_CREATOR_TOKEN}}

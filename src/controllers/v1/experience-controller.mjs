@@ -1,21 +1,29 @@
 import experienceRepository from "../../repositories/experience-repository.mjs";
+import { saveWithImages } from "../../services/image-service.mjs";
 import { getValue, setValue, deleteValue } from "../../services/redis-service.mjs";
 import { createError } from "../../error/error-utils.mjs";
 
 import userRepository from "../../repositories/user-repository.mjs"; // ← Importa el repo de usuarios
 
+// Las entradas anteriores pueden contener el correo del creador.
+const allExperiencesKey = "experiences:v2:all";
+const experienceKey = (id) => `experiences:v2:item:${id}`;
+const userExperiencesKey = (userId) => `experiences:v2:user:${userId}`;
+
+// Redis devuelve objetos planos, fuera de la proyección de Mongoose.
+function publicCachedExperience(experience) {
+    const { creator } = experience;
+    if (!creator || typeof creator !== "object") return experience;
+    return { ...experience, creator: { _id: creator._id, name: creator.name } };
+}
+
 export const createExperience = async (req, res, next) => {
   try {
-    // 1️ Obtener el usuario logueado
     const userId = req.user.id;
-    const user = await userRepository.getById(userId);
+    const user = await userRepository.getById(userId, "plan");
+    if (!user) throw createError("Creador no encontrado", 403);
 
-    // 2️ Contar experiencias creadas por el usuario
-    const userExperiences = await experienceRepository.getByUserId(userId);
-    const cantidadExperiencias = userExperiences.length;
-
-    // 3️ Validar límite solo si es "plus"
-    if (user.plan === "plus" && cantidadExperiencias >= 10) {
+    if (user.plan === "plus" && (await experienceRepository.countByCreator(userId)) >= 10) {
       return res.status(400).json({
         success: false,
         message:
@@ -30,10 +38,13 @@ export const createExperience = async (req, res, next) => {
     };
 
     //  Crear experiencia
-    const experience = await experienceRepository.createExperience(experienceData);
+    const experience = await saveWithImages(userId, experienceData.images, [], () =>
+      experienceRepository.createExperience(experienceData)
+    );
 
     //  Invalidar cache
-    await deleteValue("experiences:all");
+    await deleteValue(allExperiencesKey);
+    await deleteValue(userExperiencesKey(userId));
     await deleteValue(`user:${userId}:experience_count`);
 
     //  Responder
@@ -51,14 +62,14 @@ export const createExperience = async (req, res, next) => {
 export const getAllExperiences = async (req, res, next) => {
     try {
         //  INTENTAR DESDE CACHE PRIMERO
-        const cacheKey = 'experiences:all';
+        const cacheKey = allExperiencesKey;
         const cachedExperiences = await getValue(cacheKey);
         
         if (cachedExperiences) {
             return res.json({
                 success: true,
                 source: 'cache',
-                experiences: cachedExperiences
+                experiences: cachedExperiences.map(publicCachedExperience)
             });
         }
         
@@ -89,7 +100,7 @@ export const getExperienceById = async (req, res, next) => {
         }
         
         //  CACHE INDIVIDUAL POR EXPERIENCIA
-        const cacheKey = `experience:${id}`;
+        const cacheKey = experienceKey(id);
         const cachedExperience = await getValue(cacheKey);
         
         if (cachedExperience) {
@@ -97,7 +108,7 @@ export const getExperienceById = async (req, res, next) => {
                 success: true,
                 source: 'cache',
                 message: 'Experiencia obtenida exitosamente',
-                data: cachedExperience
+                data: publicCachedExperience(cachedExperience)
             });
         }
         
@@ -139,17 +150,21 @@ export const updateExperience = async (req, res, next) => {
         }
         
         // Verificar ownership
-        if (experience.creator._id.toString() !== userId.toString()) {
+        if (experience.creator?._id?.toString() !== userId.toString()) {
             throw createError('No tienes permisos para modificar esta experiencia', 403);
         }
-         
-        
-        // Actualizar
-        const updatedExperience = await experienceRepository.update(id, req.body);
+
+        const updatedExperience = await saveWithImages(userId, req.body.images, experience.images, () =>
+            experienceRepository.update(id, userId, req.body)
+        );
+        if (!updatedExperience) {
+            throw createError('Experiencia no encontrada o no te pertenece', 404);
+        }
         
         //  INVALIDAR CACHE AL ACTUALIZAR
-        await deleteValue('experiences:all');
-        await deleteValue(`experience:${id}`);
+        await deleteValue(allExperiencesKey);
+        await deleteValue(experienceKey(id));
+        await deleteValue(userExperiencesKey(userId));
         
         return res.status(200).json({
             success: true,
@@ -176,16 +191,20 @@ export const deleteExperience = async (req, res, next) => {
         }
         
         // Verificar ownership
-        if (experience.creator._id.toString() !== userId.toString()) {
+        if (experience.creator?._id?.toString() !== userId.toString()) {
             throw createError('No tienes permisos para eliminar esta experiencia', 403);
         }
         
         // Eliminar
-        await experienceRepository.delete(id);
+        const deletedExperience = await experienceRepository.delete(id, userId);
+        if (!deletedExperience) {
+            throw createError('Experiencia no encontrada o no te pertenece', 404);
+        }
         
         //  INVALIDAR CACHE AL ELIMINAR
-        await deleteValue('experiences:all');
-        await deleteValue(`experience:${id}`);
+        await deleteValue(allExperiencesKey);
+        await deleteValue(experienceKey(id));
+        await deleteValue(userExperiencesKey(userId));
         await deleteValue(`user:${userId}:experience_count`);
         
         return res.status(200).json({
@@ -210,13 +229,13 @@ export const getExperiencesByUser = async (req, res, next) => {
     }
 
     //  Intentar desde cache
-    const cacheKey = `experiences:user:${userId}`;
+    const cacheKey = userExperiencesKey(userId);
     const cached = await getValue(cacheKey);
     if (cached) {
       return res.status(200).json({
         success: true,
         source: "cache",
-        experiences: cached,
+        experiences: cached.map(publicCachedExperience),
       });
     }
 

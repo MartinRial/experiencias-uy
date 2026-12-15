@@ -16,12 +16,8 @@ export const validateCreateExperience = Joi.object({
     price: Joi.number().positive().required(),
     capacity: Joi.number().positive().required(),
     category: Joi.string().hex().length(24).required(),
-    images: Joi.array().items(Joi.string().uri()).optional(), // ✅ COMA AGREGADA
-    
-    // ✅ PERMITIR CAMPOS QUE SE AGREGAN AUTOMÁTICAMENTE
-    userId: Joi.string().optional(),
-    creator: Joi.string().optional()
-}).unknown(false); // ✅ No permitir campos desconocidos
+    images: Joi.array().items(Joi.string().uri()).optional()
+}).unknown(false).required();
 
 // Validación para actualizar experiencia
 export const validateUpdateExperience = Joi.object({
@@ -39,12 +35,8 @@ export const validateUpdateExperience = Joi.object({
     price: Joi.number().min(0).optional(),
     capacity: Joi.number().min(1).max(100).optional(),
     category: Joi.string().optional(),
-    images: Joi.array().items(Joi.string().uri()).optional(), // ✅ COMA AGREGADA
-    
-    // ✅ PERMITIR CAMPOS AUTOMÁTICOS EN UPDATE TAMBIÉN
-    userId: Joi.string().optional(),
-    creator: Joi.string().optional()
-}).unknown(false);
+    images: Joi.array().items(Joi.string().uri()).optional()
+}).unknown(false).min(1).required();
 
 // Validación para obtener una experiencia por ID
 export const validateGetExperienceById = Joi.object({

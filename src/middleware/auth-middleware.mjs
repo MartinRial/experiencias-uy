@@ -18,7 +18,7 @@ export const authMiddleware = (req, res, next) => {
     try {
         const decoded = jwt.verify(token, SECRET);
         
-        if (!decoded.id || !decoded.email || !decoded.role) {
+        if (typeof decoded.id !== "string" || !/^[a-f0-9]{24}$/.test(decoded.id) || !decoded.email || !decoded.role) {
             return res.status(401).json({
                 success: false,
                 message: "Token inválido - campos requeridos faltantes"

@@ -41,8 +41,8 @@ routes.get("/:id", validateRequest(validateGetExperienceById, reqValidate.PARAMS
 routes.post("/",
   requireCreator,
   checkExperienceLimit,
-  fijarUserId,
   validateRequest(validateCreateExperience, reqValidate.BODY),
+  fijarUserId,
   createExperience
 );
 

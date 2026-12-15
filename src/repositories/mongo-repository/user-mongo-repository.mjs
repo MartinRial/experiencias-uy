@@ -9,8 +9,8 @@ const userMongoRepository = {
     },
 
     // Obtener un usuario específico por su ID
-    async getById(id) {
-        return await User.findById(id);
+    async getById(id, projection) {
+        return await User.findById(id, projection);
     },
 
     // Buscar un usuario por su dirección de correo electrónico
