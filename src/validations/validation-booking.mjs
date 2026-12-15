@@ -1,15 +1,12 @@
 import Joi from "joi";
 
+const objectId = Joi.string().hex().length(24).required();
+
 export const validateCreateBooking = Joi.object({
-    experienceId: Joi.string().pattern(/^[0-9a-fA-F]{24}$/).required(),
-    numberOfParticipants: Joi.number().integer().min(1).max(50).required(),
-    notes: Joi.string().max(500).optional().allow('')
-});
+    experienceId: objectId,
+    numberOfParticipants: Joi.number().integer().min(1).max(50).strict().required(),
+    notes: Joi.string().max(500).allow('')
+}).required();
 
-export const validateObjectId = Joi.object({
-    id: Joi.string().pattern(/^[0-9a-fA-F]{24}$/).required()
-});
-
-export const validateExperienceId = Joi.object({
-    experienceId: Joi.string().pattern(/^[0-9a-fA-F]{24}$/).required()
-});
+export const validateObjectId = Joi.object({ id: objectId });
+export const validateExperienceId = Joi.object({ experienceId: objectId });

@@ -1,3 +1,4 @@
+import { Types } from 'mongoose';
 import BookingModel from '../../model/booking.mjs';
 
 const BookingMongoRepository = {
@@ -27,34 +28,20 @@ const BookingMongoRepository = {
         .sort({ createdAt: -1 });
     },
 
-   
+    async cancelBooking(bookingId, userId) {
+        return BookingModel.findOneAndUpdate(
+            { _id: bookingId, user: userId, status: 'confirmed' },
+            { $set: { status: 'cancelled' } },
+            { returnDocument: 'after' }
+        );
+    },
 
-async cancelBooking(bookingId, userId) {
-
-    return await BookingModel.findOneAndUpdate(
-        { 
-            _id: mongoose.Types.ObjectId(bookingId),  // ← CONVERTIR
-            user: mongoose.Types.ObjectId(userId)    // ← YA LO tenías
-        },
-        { status: 'cancelled' },
-        { new: true }
-    );
-},
-    async countBookingsForExperience(experienceId) {
-        return await BookingModel.aggregate([
-            { 
-                $match: { 
-                    experience: experienceId, 
-                    status: 'confirmed' 
-                } 
-            },
-            { 
-                $group: { 
-                    _id: null, 
-                    totalParticipants: { $sum: '$numberOfParticipants' }
-                }
-            }
+    async countConfirmedParticipants(experienceId) {
+        const [result] = await BookingModel.aggregate([
+            { $match: { experience: new Types.ObjectId(experienceId), status: 'confirmed' } },
+            { $group: { _id: null, totalParticipants: { $sum: '$numberOfParticipants' } } }
         ]);
+        return result?.totalParticipants ?? 0;
     },
 
     async existsBooking(userId, experienceId) {
@@ -67,4 +54,4 @@ async cancelBooking(bookingId, userId) {
     }
 };
 
-export default BookingMongoRepository;  // ✅ SIN new (consistente)
+export default BookingMongoRepository;
