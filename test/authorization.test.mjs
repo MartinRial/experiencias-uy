@@ -41,12 +41,12 @@ before(async () => {
     mock.method(bookings, "hasBookings", async () => false);
     mock.method(bookings, "countConfirmedParticipants", async () => 0);
     mock.method(redis, "createClient", () => ({
-        isOpen: true, on() {}, async connect() {}, async quit() {},
+        isOpen: true, on() {}, async connect() {}, async close() {},
         get: (key) => cache.get(key),
         setEx: (key, ttl, value) => cache.set(key, value),
         del: (key) => Number(cache.delete(key)),
     }));
-    await connectRedis();
+    await connectRedis("redis://127.0.0.1:6379");
     cloudinary.config({ cloud_name: "test-uy" });
     upload = mock.method(cloudinary.uploader, "upload", async (file, options) => {
         const { public_id, context } = options;

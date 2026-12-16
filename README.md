@@ -16,7 +16,7 @@
 - [Seguridad](#seguridad)
 - [Variables de Entorno](#variables-de-entorno)
 - [Instalación y Ejecución Local](#instalación-y-ejecución-local)
-- [Deploy en Vercel](#deploy-en-vercel)
+- [Azure App Service](#azure-app-service)
 - [Estructura del Proyecto](#estructura-del-proyecto)
 
 ---
@@ -28,7 +28,7 @@
 - Registro y autenticación de usuarios con JWT
 - Gestión de experiencias (CRUD) con carga de imágenes vía Cloudinary
 - Sistema de reservas con control de capacidad y precios
-- Caché de consultas frecuentes con Redis
+- Disponibilidad calculada sobre reservas confirmadas
 - Control de roles (`user` / `creator`) y planes (`plus` / `premium`)
 - Rate limiting y sanitización XSS en todas las rutas
 
@@ -38,10 +38,10 @@
 
 | Tecnología | Versión | Rol |
 |---|---|---|
-| **Node.js** | ≥ 18 | Runtime |
+| **Node.js** | 24 LTS (≥ 24.2) | Runtime |
 | **Express** | ^5.1.0 | Framework HTTP |
-| **MongoDB / Mongoose** | ^8.18.2 | Base de datos principal |
-| **Redis** | ^5.8.2 | Caché de respuestas |
+| **MongoDB / Mongoose** | ^9.13.5 | Base de datos principal |
+| **Redis** | ^5.8.2 | Caché opcional |
 | **Cloudinary** | ^2.8.0 | Almacenamiento de imágenes |
 | **JSON Web Token** | ^9.0.2 | Autenticación stateless |
 | **bcrypt** | ^6.0.0 | Hash de contraseñas |
@@ -50,7 +50,7 @@
 | **xss** | ^1.0.15 | Sanitización contra XSS |
 | **dotenv** | ^17.2.3 | Gestión de variables de entorno |
 | **cors** | ^2.8.5 | Política de recursos cruzados |
-| **Vercel** | — | Deploy serverless |
+| **Azure App Service** | Linux x64 | Alojamiento de la API |
 
 ---
 
@@ -80,7 +80,7 @@ Model / Schema  (model/schemas/)
 MongoDB Atlas / Local
 ```
 
-El caché Redis se consulta en el controlador **antes** de ir a la base de datos, y se invalida al realizar escrituras.
+El catálogo y el detalle leen la capacidad y la ocupación en una misma instantánea de MongoDB. Redis es opcional.
 
 ---
 
@@ -195,7 +195,7 @@ El caché Redis se consulta en el controlador **antes** de ir a la base de datos
 | `PUT` | `/api/v1/experiences/:id` | `creator` | Actualizar experiencia |
 | `DELETE` | `/api/v1/experiences/:id` | `creator` | Eliminar experiencia |
 
-> `GET /api/v1/experiences` y `GET /api/v1/experiences/:id` devuelven datos desde **Redis Cache** si están disponibles (TTL: 5 minutos), o desde MongoDB en su defecto.
+La respuesta mantiene `capacity` e incluye `availableSpots`, `isAvailable`, `isExpired` y, en las consultas, `hasConfirmedBooking` para el titular del JWT. Las transacciones vuelven a verificar el cupo antes de confirmar.
 
 #### Body — Crear Experiencia
 ```json
@@ -259,6 +259,8 @@ Las operaciones transaccionales de reservas requieren MongoDB con soporte de tra
 
 ###  Imágenes
 
+Ambas rutas requieren un JWT de creador. Usá el `public_id` codificado como segmento de la ruta. Se admiten JPEG, PNG, WebP y GIF de hasta 8 MiB por imagen, con límites adicionales de dimensiones y animación.
+
 | Método | Endpoint | Descripción |
 |---|---|---|
 | `POST` | `/api/v1/images` | Subir imagen (base64) |
@@ -267,7 +269,7 @@ Las operaciones transaccionales de reservas requieren MongoDB con soporte de tra
 #### Body — Subir Imagen
 ```json
 {
-  "image": "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
+  "file": "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
 }
 ```
 
@@ -300,10 +302,10 @@ Aplica únicamente a usuarios con rol `creator`:
 
 | Plan | Límite de Experiencias |
 |---|---|
-| `plus` | Máximo **10** experiencias activas |
+| `plus` | Máximo **10** experiencias creadas |
 | `premium` | **Ilimitadas** |
 
-El middleware `checkExperienceLimit` valida el límite antes de crear una experiencia y retorna sugerencias de acción si se alcanza el máximo.
+El middleware `checkExperienceLimit` consulta el plan persistido antes de crear una experiencia. El cambio de plan devuelve el perfil y un JWT nuevo, válido durante una hora.
 
 ---
 
@@ -315,96 +317,46 @@ El middleware `checkExperienceLimit` valida el límite antes de crear una experi
 | **Contraseñas** | Hash con `bcrypt` (10 salt rounds) |
 | **Rate Limiting global** | 100 req / 15 min por IP |
 | **Rate Limiting en auth** | 5 intentos / 15 min por IP |
-| **Sanitización XSS** | Middleware con librería `xss` aplicado a todo el body |
+| **Sanitización XSS** | Middleware con librería `xss` para el cuerpo de la solicitud, excepto contraseñas |
 | **Validación de entrada** | Esquemas Joi en todas las rutas |
 | **Roles y permisos** | Middleware `requireCreator` / `requireUser` |
-| **Trust proxy** | Habilitado para funcionamiento correcto en Vercel |
+| **Trust proxy** | Deshabilitado de forma predeterminada. Configurable con `TRUST_PROXY_HOPS` |
 
 ---
 
 ## Variables de Entorno
 
-Crea un archivo `.env` en la raíz del proyecto con las siguientes variables:
+La plantilla [`.env.example`](.env.example) contiene los nombres y valores locales de referencia. Guardá las credenciales fuera del repositorio.
 
-```env
-# ── Base de datos ────────────────────────────
-MONGO_DB_IN_USE=LOCAL              # LOCAL o ATLAS
-
-# Mongo Local (desarrollo)
-MONGO_LOCAL_URL=localhost
-MONGO_LOCAL_PORT=27017
-MONGO_LOCAL_DB=experienciasuy
-
-# Mongo Atlas (producción)
-MONGO_ATLAS_USER=tu_usuario
-MONGO_ATLAS_PASSWORD=tu_password
-MONGO_ATLAS_CLUSTER=cluster0.xxxxxx
-MONGO_ATLAS_DB=experienciasuy
-
-# ── JWT ──────────────────────────────────────
-JWT_SECRET=un_secreto_muy_largo_y_seguro
-
-# ── Redis ────────────────────────────────────
-REDIS_URL=redis://default:password@host:port
-
-# ── Cloudinary ───────────────────────────────
-CLOUDINARY_CLOUD_NAME=tu_cloud_name
-CLOUDINARY_API_KEY=tu_api_key
-CLOUDINARY_API_SECRET=tu_api_secret
-
-# ── Servidor ─────────────────────────────────
-PORT=3000
-NODE_ENV=development
-```
-
----
+- `NODE_ENV=production` activa la validación de orígenes HTTPS y de la longitud de la clave JWT. Configurá `JWT_SECRET` con un secreto aleatorio de al menos 32 bytes. Al rotarlo se invalidan las sesiones anteriores.
+- `MONGO_DB_IN_USE=LOCAL` requiere `MONGO_LOCAL_URL` (host), `MONGO_LOCAL_PORT` y `MONGO_LOCAL_DB` para un replica set local de un nodo. En Azure usá `ATLAS` con `MONGO_ATLAS_CLUSTER` (host sin protocolo), `MONGO_ATLAS_DB`, `MONGO_ATLAS_USER` y `MONGO_ATLAS_PASSWORD`. Introducí usuario y contraseña sin codificación URL.
+- `CLOUD_NAME`, `CLOUD_API_KEY` y `CLOUD_API_SECRET` son obligatorias. `REDIS_URL` es opcional. Para una instancia remota usá TLS (`rediss://`). La API puede operar sin Redis.
+- `CORS_ORIGINS` admite orígenes separados por comas, sin rutas ni comodines. En desarrollo el valor predeterminado admite localhost en los puertos 5173 y 3000.
 
 ## Instalación y Ejecución Local
 
-### Prerequisitos
+Usá Node.js 24 LTS desde 24.2 y npm 11. En una copia nueva, creá `.env` a partir de la plantilla sin sobrescribir tu configuración local y completá las variables.
 
-- Node.js ≥ 18
-- MongoDB (instancia local o Atlas)
-- Redis (instancia local o Redis Cloud)
-
-### Pasos
-
-```bash
-# 1. Clonar el repositorio
-git clone https://github.com/MartinRial/experiencias-uy.git
-cd experiencias-uy
-
-# 2. Instalar dependencias
-npm install
-
-# 3. Configurar variables de entorno
-cp env.env .env
-# Editar .env con tus valores
-
-# 4. (Opcional) Cargar categorías iniciales
-npm run seed-categories
-
-# 5. Iniciar servidor en modo desarrollo (con --watch)
-npm start
+```sh
+npm ci
+npm test
+npm run dev
 ```
 
-El servidor estará disponible en `http://localhost:3000`.
+El comando de desarrollo carga `.env` y activa la recarga. La API queda en `http://localhost:3100/api/v1` salvo que se configure otro puerto. Las pruebas aisladas usan datos ficticios. Para ejecutar `npm run test:integration` seguí la [guía del replica set temporal](integration/README.md). Las pruebas no requieren servicios de producción.
 
----
+## Azure App Service
 
-## Deploy en Vercel
+1. Elegí Linux x64 y Node.js 24 LTS. Instalá las dependencias con `npm ci --omit=dev` en Linux. Las dependencias nativas como Sharp y bcrypt requieren binarios para la plataforma de destino. Excluí `node_modules` local del paquete de publicación.
+2. Configurá las variables anteriores en App Service y habilitá HTTPS. Autorizá el acceso a Atlas desde las direcciones de salida del servicio. El arranque valida que MongoDB admita transacciones.
+3. Configurá `CORS_ORIGINS` con el origen HTTPS exacto de Static Web Apps. La API gestiona CORS en Express. Evitá duplicar las reglas en la plataforma.
+4. Verificá la cadena de proxies y cómo se sobrescribe `X-Forwarded-For`. Usá `TRUST_PROXY_HOPS=1` solo si hay un salto de confianza para todas las rutas. El valor local es 0.
+5. Usá `npm start`. Lee las variables del proceso y escucha en el `PORT` inyectado por App Service. Configurá Health Check en `/health`. Devuelve 200 con MongoDB conectado o 503 si pierde la conexión. Si la configuración o MongoDB fallan durante el arranque, el proceso termina antes de abrir el puerto.
+6. Verificá la salud, el inicio de sesión y las solicitudes desde el frontend antes de habilitar tráfico. No se ejecutan migraciones ni carga de categorías durante el arranque.
 
-El proyecto está configurado para deploy serverless en Vercel mediante `vercel.json`. Todas las rutas se redirigen a `api/index.mjs`, que exporta la app de Express.
+La limitación por IP y la coordinación de escrituras de imágenes operan por proceso. Para el primer despliegue usá una instancia. Las reservas se coordinan mediante MongoDB. El límite de experiencias Plus se comprueba antes de crear y no es una cuota atómica entre solicitudes simultáneas.
 
-```bash
-# Instalar Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel --prod
-```
-
-Recuerda configurar todas las **variables de entorno** en el panel de Vercel (`Settings > Environment Variables`) con los valores de producción (MongoDB Atlas, Redis Cloud, Cloudinary).
+Referencias de [Node.js en App Service](https://learn.microsoft.com/azure/app-service/configure-language-nodejs), [Health Check](https://learn.microsoft.com/azure/app-service/monitor-instances-health-check) y [proxies en Express](https://expressjs.com/en/guide/behind-proxies.html).
 
 ---
 
@@ -413,15 +365,14 @@ Recuerda configurar todas las **variables de entorno** en el panel de Vercel (`S
 ```
 experiencias-uy/
 ├── api/
-│   ├── index.mjs              # Entrada para Vercel (serverless)
-│   └── dev.mjs                # Entrada para desarrollo local
+│   └── index.mjs              # Arranque y cierre de la API
 ├── scripts/
 │   └── seed-categories.mjs    # Script para poblar categorías iniciales
 ├── src/
 │   ├── app.mjs                # Configuración de Express y middlewares globales
 │   ├── config/
 │   │   ├── mongo-config.mjs   # Conexión a MongoDB (local / Atlas)
-│   │   ├── redis-config.mjs   # Conexión a Redis con manejo serverless
+│   │   ├── redis-config.mjs   # Conexión opcional a Redis
 │   │   └── cloudinary-config.mjs
 │   ├── constants/
 │   │   ├── base-constant.mjs
@@ -442,7 +393,6 @@ experiencias-uy/
 │   │   ├── rate-limit-middleware.mjs  # Rate limiting global y de login
 │   │   ├── sanitizer-middleware.mjs   # Sanitización XSS
 │   │   ├── validation-middleware.mjs  # Wrapper Joi
-│   │   ├── fijar-userid-middleware.mjs
 │   │   └── error-handler-middleware.mjs
 │   ├── model/
 │   │   ├── user.mjs / experience.mjs / booking.mjs / category.mjs
@@ -469,8 +419,8 @@ experiencias-uy/
 │       ├── validation-user.mjs
 │       ├── validation-experience.mjs
 │       └── validation-booking.mjs
-├── .env                  # Variables de entorno (no subir)
-├── vercel.json           # Configuración de deploy
+├── .env.example          # Plantilla sin credenciales
+├── vercel.json           # Configuración anterior de Vercel
 └── package.json
 ```
 

@@ -2,20 +2,17 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { after, before, test } from 'node:test';
-import express from 'express';
+import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import Booking from '../src/model/booking.mjs';
 import Category from '../src/model/category.mjs';
 import Experience from '../src/model/experience.mjs';
 import User from '../src/model/user.mjs';
-import { errorHandler } from '../src/middleware/error-handler-middleware.mjs';
-import { xssSanitizer } from '../src/middleware/sanitizer-middleware.mjs';
+import { createApp } from '../src/app.mjs';
 
 const secret = randomUUID();
 process.env.JWT_SECRET = secret;
-const { default: experiences } = await import('../src/routes/v1/experience.mjs');
-const { default: bookings } = await import('../src/routes/v1/booking.mjs');
 const dbName = 'availability_test_' + randomUUID().replaceAll('-', '');
 let server, creator, user, other, category;
 
@@ -33,11 +30,7 @@ before(async () => {
         name: role, role, plan: 'premium', email: `test${index}@example.invalid`, password: randomUUID()
     })));
     category = await Category.create({ name: 'Prueba', description: 'Categoría local' });
-    const app = express();
-    app.use(express.json(), xssSanitizer);
-    app.use('/experiences', experiences);
-    app.use('/bookings', bookings);
-    app.use(errorHandler);
+    const app = createApp({ origins: ['https://example.invalid'], trustProxy: 0 });
     server = app.listen(0, '127.0.0.1');
     await once(server, 'listening');
 });
@@ -50,7 +43,7 @@ after(async () => {
 async function request(actor, path, method = 'GET', body, status = 200) {
     const { id, role, email, plan } = actor;
     const token = jwt.sign({ id, role, email, plan }, secret);
-    const response = await fetch(`http://127.0.0.1:${server.address().port}${path}`, {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api/v1${path}`, {
         method, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
     });
@@ -131,4 +124,46 @@ test('un listado de varias experiencias excluye vencidas de la disponibilidad y 
     } finally {
         client.off('commandStarted', listener);
     }
+});
+
+test('registro, login y cambio de plan emiten sesiones de una hora y respetan el titular', async () => {
+    const root = `http://127.0.0.1:${server.address().port}`;
+    const health = await fetch(root + '/health');
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), { status: 'ok' });
+
+    async function send(path, data, token, status) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = 'Bearer ' + token;
+        const response = await fetch(root + '/api/v1/' + path, {
+            method: token ? 'PATCH' : 'POST', headers, body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        assert.equal(response.status, status, result.message);
+        return result;
+    }
+    const password = '<x>' + randomUUID().slice(0, 12);
+    const email = 'creator@example.invalid';
+    const signup = await send('signup', { name: 'Prueba', email, password, role: 'creator' }, null, 201);
+    const session = await send('login', { email, password }, null, 200);
+    const plan = await send('users/update-plan', {}, session.token, 200);
+    for (const result of [signup, session, plan]) {
+        const payload = jwt.verify(result.token, secret);
+        assert.equal(payload.exp - payload.iat, 3600);
+        assert.equal(payload.id, signup.user.id);
+        assert.equal(payload.plan, result === plan ? 'premium' : 'plus');
+        assert.equal(result.user.password, undefined);
+        assert.equal(result.user.plan, payload.plan);
+    }
+    const stored = await User.findById(signup.user.id);
+    assert.equal(stored.plan, 'premium');
+    assert.equal(await bcrypt.compare(password, stored.password), true);
+    await send('users/update-plan', {}, session.token, 400);
+    await request(user, '/users/update-plan', 'PATCH', {}, 403);
+    assert.equal((await User.findById(user.id)).plan, user.plan);
+    const wrong = await send('login', { email, password: randomUUID().slice(0, 10) }, null, 401);
+    const missing = await send('login', { email: 'absent@example.invalid', password }, null, 401);
+    assert.deepEqual(wrong, missing);
+    const { data } = await request(user, '/categories');
+    assert.ok(data.some(item => item._id === category.id));
 });

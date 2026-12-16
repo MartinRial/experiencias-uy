@@ -61,9 +61,9 @@ Usá `$rounds = 10` para repetir la verificación de concurrencia. Al detener el
 
 ## Resultados y límites
 
-Cada ronda debe aprobar las 11 pruebas transaccionales y las 2 de disponibilidad. El conflicto inducido debe producir `WriteConflict` (112), al menos dos intentos y el precio actualizado de 19. El error de clave duplicada (11000) debe revertir tanto la reserva como el cambio de versión de la experiencia.
+Cada ronda debe aprobar las 11 pruebas transaccionales y las 3 de disponibilidad y sesiones. El conflicto inducido debe producir `WriteConflict` (112), al menos dos intentos y el precio actualizado de 19. El error de clave duplicada (11000) debe revertir tanto la reserva como el cambio de versión de la experiencia.
 
-Las pruebas de disponibilidad hacen solicitudes HTTP en localhost. Verifican el detalle y los listados antes y después de reservar, cancelar, reactivar y editar. También comprueban el vencimiento y que obtener varias experiencias use una agregación y dos consultas en bloque para categorías y creadores.
+Las pruebas de disponibilidad y sesiones hacen solicitudes HTTP en localhost. También cubren registro, autenticación, cambio de plan, carga de categorías y salud de la API. Verifican el detalle y los listados antes y después de reservar, cancelar, reactivar y editar. También comprueban el vencimiento y que obtener varias experiencias use una agregación y dos consultas en bloque para categorías y creadores.
 
 Las altas y cancelaciones escriben sobre la misma experiencia que las reducciones de capacidad y los borrados. Así, las operaciones incompatibles entran en conflicto y el driver puede repetir la transacción completa. La disponibilidad se calcula sumando participantes confirmados. Una experiencia con reservas, incluso canceladas, conserva su historial y no se puede eliminar.
 

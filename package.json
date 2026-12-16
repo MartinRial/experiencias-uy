@@ -5,9 +5,11 @@
   "main": "api/index.mjs",
   "engines": { "node": ">=24.2.0 <25" },
   "scripts": {
-    "start": "node --watch ./api/dev.mjs",
-    "seed-categories": "node scripts/seed-categories.mjs",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node ./api/index.mjs",
+    "dev": "node --watch --import dotenv/config ./api/index.mjs",
+    "seed-categories": "node --import dotenv/config scripts/seed-categories.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:integration": "node --test integration/booking-transactions.mjs integration/availability.mjs"
   },
   "repository": {
     "type": "git",
