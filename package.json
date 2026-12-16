@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "main": "api/index.mjs",
+  "engines": { "node": ">=24.2.0 <25" },
   "scripts": {
     "start": "node --watch ./api/dev.mjs",
     "seed-categories": "node scripts/seed-categories.mjs",
@@ -27,9 +28,6 @@
   },
   "homepage": "https://github.com/MartinRial/experiencias-uy#readme",
   "description": "API REST para gestión de experiencias turísticas en Uruguay",
-  "devDependencies": {
-    "standard": "^17.1.2"
-  },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.8.0",
