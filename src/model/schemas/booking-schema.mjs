@@ -29,6 +29,18 @@ const bookingSchema = new mongoose.Schema({
     notes: {
         type: String,
         maxLength: 500
+    },
+    previousCancellations: {
+        type: [{
+            _id: false,
+            numberOfParticipants: Number,
+            totalPrice: Number,
+            notes: String,
+            cancelledAt: Date,
+            reactivatedAt: Date
+        }],
+        default: undefined,
+        select: false
     }
 }, {
     timestamps: true

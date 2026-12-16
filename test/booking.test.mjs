@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { after, before, test } from 'node:test';
+import { after, before, beforeEach, test } from 'node:test';
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import { Types } from 'mongoose';
@@ -20,6 +20,10 @@ const experience = new Types.ObjectId();
 const experienceId = experience.toString();
 const single = { experienceId, numberOfParticipants: 1 };
 let server;
+
+beforeEach(t => {
+    t.mock.method(Booking.db, 'transaction', operation => operation());
+});
 
 before(async () => {
     const app = express();
@@ -59,10 +63,10 @@ function mockParticipants(t, records) {
 }
 
 function mockCreation(t, capacity, records = []) {
-    t.mock.method(experiences, 'getById', async () => ({
-        creator: { _id: creator }, capacity, price: 20, date: '2099-01-01',
+    t.mock.method(experiences, 'lockForBooking', async () => ({
+        creator, capacity, price: 20, date: '2099-01-01',
     }));
-    t.mock.method(bookings, 'existsBooking', async () => false);
+    t.mock.method(bookings, 'findForUser', async () => null);
     mockParticipants(t, records);
     let saved;
     t.mock.method(bookings, 'getBookingById', async () => saved);
@@ -127,17 +131,18 @@ test('reservas: solo el creador puede consultar las reservas de la experiencia',
 
 test('reservas: rechaza identificadores inválidos antes de consultar o modificar datos', async t => {
     const find = t.mock.method(experiences, 'getById', async () => null);
+    const lock = t.mock.method(experiences, 'lockForBooking', async () => null);
     const cancel = t.mock.method(bookings, 'cancelBooking', async () => null);
     for (const id of ['123', 'g'.repeat(24), 'f'.repeat(25)]) {
         assert.equal((await request('POST', '', { ...single, experienceId: id })).status, 400);
         assert.equal((await request('PATCH', '/' + id + '/cancel')).status, 400);
         assert.equal((await request('GET', '/experience/' + id)).status, 400);
     }
-    assert.equal(find.mock.callCount() + cancel.mock.callCount(), 0);
+    assert.equal(find.mock.callCount() + lock.mock.callCount() + cancel.mock.callCount(), 0);
 });
 
 test('reservas: exige un entero entre 1 y 50 y rechaza campos fuera del contrato', async t => {
-    const find = t.mock.method(experiences, 'getById', async () => null);
+    const find = t.mock.method(experiences, 'lockForBooking', async () => null);
     for (const numberOfParticipants of [undefined, null, 0, -1, 1.5, 51, '1', true, [], {}]) {
         assert.equal((await request('POST', '', { experienceId, numberOfParticipants })).status, 400);
     }
@@ -152,6 +157,7 @@ test('reservas: exige un entero entre 1 y 50 y rechaza campos fuera del contrato
 });
 
 test('reservas: solo el titular autenticado puede cancelar una vez y se liberan sus plazas', async t => {
+    t.mock.method(experiences, 'lockForBooking', async () => ({ _id: experience }));
     const row = { _id: new Types.ObjectId(), user, experience, status: 'confirmed', numberOfParticipants: 3 };
     const path = '/' + row._id + '/cancel';
     mockParticipants(t, [row]);

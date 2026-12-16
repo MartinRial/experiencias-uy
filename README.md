@@ -238,6 +238,8 @@ El caché Redis se consulta en el controlador **antes** de ir a la base de datos
 - Verifica disponibilidad de capacidad
 - Bloquea reservas de experiencias pasadas
 
+Las operaciones transaccionales de reservas requieren MongoDB con soporte de transacciones. Consultá la [guía de pruebas de reservas](integration/README.md) para reproducir las pruebas de concurrencia y rollback con un replica set local.
+
 ---
 
 ###  Usuarios (requiere JWT + rol `creator`)

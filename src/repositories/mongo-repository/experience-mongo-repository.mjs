@@ -38,18 +38,24 @@ const ExperienceMongoRepository = {
         }
     },
 
-    // UPDATE
-    async update(id, creatorId, data) {
+    async lockForBooking(id, session) {
+        // Una escritura real fuerza el conflicto entre reservas de la misma experiencia.
+        return Experience.findByIdAndUpdate(id, { $inc: { __v: 1 } }, {
+            session, timestamps: false, returnDocument: 'after'
+        }).select('creator capacity date price').lean();
+    },
+
+    async update(id, creatorId, data, session) {
         const changes = Object.fromEntries(
             Object.entries(data).filter(([field]) => editableFields.includes(field))
         );
         return Experience.findOneAndUpdate(
             { _id: id, creator: creatorId },
             { $set: changes },
-            { returnDocument: 'after', runValidators: true }
+            { session, returnDocument: 'after', runValidators: true }
         )
-            .populate('category', 'name icon description')
-            .populate('creator', 'name');
+            .populate({ path: 'category', select: 'name icon description', ordered: true })
+            .populate({ path: 'creator', select: 'name', ordered: true });
     },
 
     // ...existing code...
@@ -65,8 +71,8 @@ const ExperienceMongoRepository = {
         }
     },
     // DELETE
-    async delete(id, creatorId) {
-        return Experience.findOneAndDelete({ _id: id, creator: creatorId });
+    async delete(id, creatorId, session) {
+        return Experience.findOneAndDelete({ _id: id, creator: creatorId }, { session });
     },
 
     // El ID validado identifica el archivo incluso si varía la versión o la extensión de la URL.

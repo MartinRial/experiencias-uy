@@ -12,6 +12,7 @@ import { connectRedis, disconnectRedis } from "../src/config/redis-config.mjs";
 import { errorHandler } from "../src/middleware/error-handler-middleware.mjs";
 import { xssSanitizer } from "../src/middleware/sanitizer-middleware.mjs";
 import Experience from "../src/model/experience.mjs";
+import bookings from "../src/repositories/booking-repository.mjs";
 import experiences from "../src/repositories/experience-repository.mjs";
 import users from "../src/repositories/user-repository.mjs";
 
@@ -36,6 +37,8 @@ const legacy = base + "vercel_uploads/old.jpg";
 let server, upload, lookup, destroy;
 
 before(async () => {
+    mock.method(Experience.db, "transaction", operation => operation());
+    mock.method(bookings, "hasBookings", async () => false);
     mock.method(redis, "createClient", () => ({
         isOpen: true, on() {}, async connect() {}, async quit() {},
         get: (key) => cache.get(key),

@@ -2,15 +2,15 @@ import { Types } from 'mongoose';
 import BookingModel from '../../model/booking.mjs';
 
 const BookingMongoRepository = {
-    async createBooking(bookingData) {
+    async createBooking(bookingData, session) {
         const booking = new BookingModel(bookingData);
-        return await booking.save();
+        return booking.save({ session });
     },
 
-    async getBookingById(id) {
-        return await BookingModel.findById(id)
-            .populate('user', 'name email')
-            .populate('experience', 'title location date price capacity');
+    async getBookingById(id, session) {
+        return BookingModel.findById(id).session(session)
+            .populate({ path: 'user', select: 'name email', ordered: true })
+            .populate({ path: 'experience', select: 'title location date price capacity', ordered: true });
     },
 
     async getBookingsByUser(userId) {
@@ -28,29 +28,50 @@ const BookingMongoRepository = {
         .sort({ createdAt: -1 });
     },
 
-    async cancelBooking(bookingId, userId) {
+    async cancelBooking(bookingId, userId, session) {
         return BookingModel.findOneAndUpdate(
             { _id: bookingId, user: userId, status: 'confirmed' },
             { $set: { status: 'cancelled' } },
-            { returnDocument: 'after' }
+            { session, returnDocument: 'after' }
         );
     },
 
-    async countConfirmedParticipants(experienceId) {
+    async reactivate(previous, data, session) {
+        const { numberOfParticipants, totalPrice, notes, updatedAt } = previous;
+        return BookingModel.findOneAndUpdate(
+            { _id: previous._id, user: data.user, experience: data.experience, status: 'cancelled' },
+            {
+                $set: {
+                    status: 'confirmed',
+                    numberOfParticipants: data.numberOfParticipants,
+                    totalPrice: data.totalPrice,
+                    notes: data.notes
+                },
+                $push: {
+                    previousCancellations: {
+                        numberOfParticipants, totalPrice, notes,
+                        cancelledAt: updatedAt, reactivatedAt: new Date()
+                    }
+                }
+            },
+            { session, runValidators: true, returnDocument: 'after' }
+        );
+    },
+
+    async countConfirmedParticipants(experienceId, session) {
         const [result] = await BookingModel.aggregate([
             { $match: { experience: new Types.ObjectId(experienceId), status: 'confirmed' } },
             { $group: { _id: null, totalParticipants: { $sum: '$numberOfParticipants' } } }
-        ]);
+        ]).session(session);
         return result?.totalParticipants ?? 0;
     },
 
-    async existsBooking(userId, experienceId) {
-        const booking = await BookingModel.findOne({
-            user: userId,
-            experience: experienceId,
-            status: 'confirmed'
-        });
-        return !!booking;
+    async findForUser(userId, experienceId, session) {
+        return BookingModel.findOne({ user: userId, experience: experienceId }).session(session).lean();
+    },
+
+    async hasBookings(experienceId, session) {
+        return Boolean(await BookingModel.exists({ experience: experienceId }).session(session));
     }
 };
 

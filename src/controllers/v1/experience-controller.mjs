@@ -1,4 +1,5 @@
 import experienceRepository from "../../repositories/experience-repository.mjs";
+import * as bookingService from "../../services/booking-service.mjs";
 import { saveWithImages } from "../../services/image-service.mjs";
 import { getValue, setValue, deleteValue } from "../../services/redis-service.mjs";
 import { createError } from "../../error/error-utils.mjs";
@@ -155,7 +156,7 @@ export const updateExperience = async (req, res, next) => {
         }
 
         const updatedExperience = await saveWithImages(userId, req.body.images, experience.images, () =>
-            experienceRepository.update(id, userId, req.body)
+            bookingService.updateExperience(id, userId, req.body)
         );
         if (!updatedExperience) {
             throw createError('Experiencia no encontrada o no te pertenece', 404);
@@ -196,7 +197,7 @@ export const deleteExperience = async (req, res, next) => {
         }
         
         // Eliminar
-        const deletedExperience = await experienceRepository.delete(id, userId);
+        const deletedExperience = await bookingService.deleteExperience(id, userId);
         if (!deletedExperience) {
             throw createError('Experiencia no encontrada o no te pertenece', 404);
         }
