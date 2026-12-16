@@ -39,6 +39,7 @@ let server, upload, lookup, destroy;
 before(async () => {
     mock.method(Experience.db, "transaction", operation => operation());
     mock.method(bookings, "hasBookings", async () => false);
+    mock.method(bookings, "countConfirmedParticipants", async () => 0);
     mock.method(redis, "createClient", () => ({
         isOpen: true, on() {}, async connect() {}, async quit() {},
         get: (key) => cache.get(key),
@@ -297,28 +298,30 @@ test("experiencias: los filtros de escritura comprueban el creador y solo se act
     assert.equal(await experiences.delete(id, other), null);
 });
 
-test("experiencias: las tres consultas omiten correos incluso con campos sobrantes en caché", async () => {
+test("experiencias: las tres consultas omiten correos y descartan cupos obsoletos de Redis", async t => {
+    const aggregate = t.mock.method(Experience.collection, "aggregate", () => ({
+        toArray: async () => [{ _id: id, creator: owner, capacity: 5, occupancy: 2, date: "2099-01-01" }]
+    }));
+    t.mock.method(Experience, "populate", async (rows, fields) => {
+        assert.equal(fields.find(field => field.path === "creator").select, "name");
+        return rows.map(row => ({ ...row, creator: { _id: owner, name: "Ana" } }));
+    });
     for (const [path, key] of [
-        ["/experiences", "experiences:all"],
-        ["/experiences/" + id, "experience:" + id],
-        ["/experiences/user/" + owner, "experiences:user:" + owner],
+        ["/experiences", "experiences:v2:all"],
+        ["/experiences/" + id, "experiences:v2:item:" + id],
+        ["/experiences/user/" + owner, "experiences:v2:user:" + owner],
     ]) {
-        cache.set(key, JSON.stringify({ creator: { email: "old@example.invalid" } }));
-        for (const source of ["database", "cache"]) {
-            const { status, body } = await request("GET", path, user);
-            assert.equal(status, 200);
-            assert.equal(body.source, source);
-            assert.deepEqual((body.data ?? body.experiences[0]).creator, { _id: owner, name: "Ana" });
-        }
-        const currentKey = [...cache.keys()].at(-1);
-        const cached = JSON.parse(cache.get(currentKey));
-        const record = Array.isArray(cached) ? cached[0] : cached;
-        Object.assign(record.creator, { email: "private@example.invalid", plan: "premium" });
-        cache.set(currentKey, JSON.stringify(cached));
-        const result = await request("GET", path, user);
-        assert.equal(result.body.source, "cache");
-        assert.deepEqual((result.body.data ?? result.body.experiences[0]).creator, { _id: owner, name: "Ana" });
+        const stale = { availableSpots: 5, creator: { email: "private@example.invalid", plan: "premium" } };
+        cache.set(key, JSON.stringify(key.includes(":item:") ? stale : [stale]));
+        const { status, body } = await request("GET", path, user);
+        assert.equal(status, 200);
+        assert.equal(body.source, "database");
+        const record = body.data ?? body.experiences[0];
+        assert.deepEqual(record.creator, { _id: owner, name: "Ana" });
+        assert.equal(record.availableSpots, 3);
+        assert.equal(record.occupancy, undefined);
     }
+    assert.equal(aggregate.mock.callCount(), 3);
 });
 
 test("prueba.http: las contraseñas y cabeceras de autorización solo usan variables locales", async () => {

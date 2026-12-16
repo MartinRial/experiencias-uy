@@ -18,7 +18,7 @@ node --test experiencias-uy/test/*.test.mjs experiencias-frontend/test/*.test.mj
 
 Se necesita Docker Desktop iniciado en modo de contenedores Linux. El bloque usa PowerShell, el contexto local `desktop-linux` y la imagen oficial de MongoDB fijada por su digest. Docker la descarga si falta. El puerto solo se publica en `127.0.0.1`.
 
-La suite usa `BOOKING_TEST_PORT`, comprueba que el replica set `uyBookingTests` tenga un primario y crea una base `booking_test_*` distinta en cada ronda. Solo usa datos ficticios. No requiere archivos de entorno ni iniciar la aplicación, Redis o Cloudinary.
+Las suites usan `BOOKING_TEST_PORT`, comprueban que el replica set `uyBookingTests` tenga un primario y crean bases `booking_test_*` y `availability_test_*` distintas en cada ronda. Solo usan datos ficticios. No requieren archivos de entorno ni iniciar la aplicación, Redis o Cloudinary. También se verificaron con MongoDB Community 7.0.45. Para usar la imagen local de esa versión sin descargas, asigná `$image = 'mongo:7'` y agregá `--pull never` al comando `docker run`.
 
 ```powershell
 $endpoint = docker context inspect desktop-linux --format '{{.Endpoints.docker.Host}}'
@@ -48,7 +48,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'El replica set no alcanzó PRIMARY' }
 
     foreach ($round in 1..$rounds) {
-        node --test integration/booking-transactions.mjs
+        node --test integration/booking-transactions.mjs integration/availability.mjs
         if ($LASTEXITCODE -ne 0) { throw "Falló la ronda $round" }
     }
 } finally {
@@ -61,7 +61,9 @@ Usá `$rounds = 10` para repetir la verificación de concurrencia. Al detener el
 
 ## Resultados y límites
 
-Cada ronda debe aprobar las 11 pruebas. El conflicto inducido debe producir `WriteConflict` (112), al menos dos intentos y el precio actualizado de 19. El error de clave duplicada (11000) debe revertir tanto la reserva como el cambio de versión de la experiencia.
+Cada ronda debe aprobar las 11 pruebas transaccionales y las 2 de disponibilidad. El conflicto inducido debe producir `WriteConflict` (112), al menos dos intentos y el precio actualizado de 19. El error de clave duplicada (11000) debe revertir tanto la reserva como el cambio de versión de la experiencia.
+
+Las pruebas de disponibilidad hacen solicitudes HTTP en localhost. Verifican el detalle y los listados antes y después de reservar, cancelar, reactivar y editar. También comprueban el vencimiento y que obtener varias experiencias use una agregación y dos consultas en bloque para categorías y creadores.
 
 Las altas y cancelaciones escriben sobre la misma experiencia que las reducciones de capacidad y los borrados. Así, las operaciones incompatibles entran en conflicto y el driver puede repetir la transacción completa. La disponibilidad se calcula sumando participantes confirmados. Una experiencia con reservas, incluso canceladas, conserva su historial y no se puede eliminar.
 

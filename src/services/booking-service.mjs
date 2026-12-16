@@ -64,17 +64,15 @@ export function cancel(bookingId, userId) {
 }
 
 export function updateExperience(id, creatorId, changes) {
-    if (changes.capacity === undefined) return experiences.update(id, creatorId, changes);
-
     return transaction(async session => {
-        // La modificación de capacidad ya escribe sobre el documento común.
+        // La respuesta debe reflejar la ocupación de la misma versión que se acaba de editar.
         const updated = await experiences.update(id, creatorId, changes, session);
         if (!updated) return null;
         const confirmed = await bookings.countConfirmedParticipants(id, session);
-        if (updated.capacity < confirmed) {
+        if (changes.capacity !== undefined && updated.capacity < confirmed) {
             throw createError('La capacidad no puede ser menor que los participantes confirmados', 409);
         }
-        return updated;
+        return { ...updated, occupancy: confirmed };
     });
 }
 
