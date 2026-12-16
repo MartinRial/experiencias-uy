@@ -3,7 +3,6 @@ import * as bookingService from "../../services/booking-service.mjs";
 import { saveWithImages } from "../../services/image-service.mjs";
 import { deleteValue } from "../../services/redis-service.mjs";
 import { createError } from "../../error/error-utils.mjs";
-import userRepository from "../../repositories/user-repository.mjs";
 
 function withAvailability({ occupancy = 0, ...experience }, now = Date.now()) {
     const isExpired = new Date(experience.date).getTime() <= now;
@@ -20,22 +19,7 @@ async function readExperiences(viewerId, filter) {
 export const createExperience = async (req, res, next) => {
   try {
     const userId = req.user.id;
-    const user = await userRepository.getById(userId, "plan");
-    if (!user) throw createError("Creador no encontrado", 403);
-
-    if (user.plan === "plus" && (await experienceRepository.countByCreator(userId)) >= 10) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Has alcanzado el límite de 10 experiencias para usuarios plus. Actualiza a premium para experiencias ilimitadas.",
-      });
-    }
-
-    //  Agregar el creador al body antes de guardar
-    const experienceData = {
-      ...req.body,
-      creator: userId, //  aquí se asocia la experiencia al usuario logueado
-    };
+    const experienceData = { ...req.body, creator: userId };
 
     //  Crear experiencia
     const experience = await saveWithImages(userId, experienceData.images, [], () =>
@@ -63,9 +47,6 @@ export const getAllExperiences = async (req, res) => {
 
 export const getExperienceById = async (req, res) => {
     const { id } = req.params;
-    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
-        throw createError('ID debe ser un ObjectId válido de MongoDB (24 caracteres hexadecimales)', 400);
-    }
 
     const [experience] = await readExperiences(req.user.id, { id });
     if (!experience) throw createError('Experiencia no encontrada', 404);
@@ -148,9 +129,6 @@ export const deleteExperience = async (req, res, next) => {
 }
 export const getExperiencesByUser = async (req, res) => {
     const { userId } = req.params;
-    if (!/^[0-9a-fA-F]{24}$/.test(userId)) {
-        throw createError('El ID de usuario no es válido. Debe ser un ObjectId de MongoDB.', 400);
-    }
 
     const experiences = await readExperiences(req.user.id, { creatorId: userId });
     res.set('Cache-Control', 'no-store').json({ success: true, source: 'database', experiences });

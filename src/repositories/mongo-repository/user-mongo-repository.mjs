@@ -41,18 +41,12 @@ const userMongoRepository = {
     },
 
     // ✅ NUEVO: Actualizar plan del usuario (plus → premium)
-    async updateUserPlan(userId, newPlan) {
-        
-        const updatedUser = await User.findByIdAndUpdate(
-            userId, 
-            { plan: newPlan }, 
-            { 
-                new: true,           // Devolver documento actualizado
-                select: '-password'  // No incluir contraseña
-            }
-        );
-        
-        return updatedUser;
+    async updateUserPlan(userId) {
+        return User.findOneAndUpdate(
+            { _id: userId, role: 'creator', plan: 'plus' },
+            { $set: { plan: 'premium' } },
+            { returnDocument: 'after', runValidators: true }
+        ).select('-password');
     },
 
     // Eliminar un usuario por su ID

@@ -1,6 +1,4 @@
-import jwt from "jsonwebtoken";
-
-const SECRET = process.env.JWT_SECRET;
+import { verifyToken } from "../services/session-service.mjs";
 
 export const authMiddleware = (req, res, next) => {
     
@@ -16,9 +14,9 @@ export const authMiddleware = (req, res, next) => {
     const token = authHeader.substring(7);
     
     try {
-        const decoded = jwt.verify(token, SECRET);
+        const decoded = verifyToken(token);
         
-        if (typeof decoded.id !== "string" || !/^[a-f0-9]{24}$/.test(decoded.id) || !decoded.email || !decoded.role) {
+        if (typeof decoded.id !== "string" || !/^[a-f0-9]{24}$/.test(decoded.id) || !decoded.email || !["creator", "user"].includes(decoded.role)) {
             return res.status(401).json({
                 success: false,
                 message: "Token inválido - campos requeridos faltantes"

@@ -1,11 +1,11 @@
 import express from 'express';
 import { authMiddleware } from '../../middleware/auth-middleware.mjs';
-import { fijarUserId } from '../../middleware/fijar-userid-middleware.mjs';
 import { validateRequest } from '../../middleware/validation-middleware.mjs';
 import {
   validateCreateExperience,
   validateUpdateExperience,
-  validateGetExperienceById
+  validateGetExperienceById,
+  validateCreatorId
 } from '../../validations/validation-experience.mjs';
 import reqValidate from "../../constants/request-validate-constants.mjs";
 import {
@@ -29,7 +29,7 @@ routes.use(authMiddleware);
 // 🟢 PRIMERO: Obtener experiencias de un usuario específico
 routes.get(
   "/user/:userId",
-  validateRequest(validateGetExperienceById, reqValidate.PARAMS),
+  validateRequest(validateCreatorId, reqValidate.PARAMS),
   getExperiencesByUser
 );
 
@@ -40,9 +40,8 @@ routes.get("/:id", validateRequest(validateGetExperienceById, reqValidate.PARAMS
 // 🟣 Rutas para CREATOR
 routes.post("/",
   requireCreator,
-  checkExperienceLimit,
   validateRequest(validateCreateExperience, reqValidate.BODY),
-  fijarUserId,
+  checkExperienceLimit,
   createExperience
 );
 

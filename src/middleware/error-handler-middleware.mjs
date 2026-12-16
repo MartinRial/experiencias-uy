@@ -1,35 +1,22 @@
 export const errorHandler = (err, req, res, next) => {
-    
-    const statusCode = err.statusCode || 500;
-    
-    // Errores específicos de Mongoose
-    if (err.name === 'ValidationError') {
-        return res.status(400).json({
-            success: false,
-            message: 'Error de validación',
-            details: Object.values(err.errors).map(e => e.message)
-        });
+    if (res.headersSent) return next(err);
+
+    let status = 500;
+    let message = "Error interno del servidor";
+    if (err.publicMessage && err.statusCode < 500) {
+        status = err.statusCode;
+        message = err.publicMessage;
+    } else if (err.code === 11000) {
+        status = 409;
+        message = "Ya existe un registro con esos datos";
+    } else if (err.name === "ValidationError" || err.name === "CastError" || err.type === "entity.parse.failed") {
+        status = 400;
+        message = "Datos de la solicitud inválidos";
+    } else if (err.type === "entity.too.large") {
+        status = 413;
+        message = "Solicitud demasiado grande";
+    } else if (err.statusCode >= 500 && err.statusCode <= 599) {
+        status = err.statusCode;
     }
-    
-    // MongoDB duplicate key
-    if (err.code === 11000) {
-        return res.status(409).json({
-            success: false,
-            message: 'Ya existe un registro con esos datos'
-        });
-    }
-    
-    // JWT errors
-    if (err.name === 'JsonWebTokenError') {
-        return res.status(401).json({
-            success: false,
-            message: 'Token inválido'
-        });
-    }
-    
-    // Error personalizado
-    res.status(statusCode).json({
-        success: false,
-        message: err.message
-    });
+    res.status(status).json({ success: false, message });
 };

@@ -1,5 +1,6 @@
 import express from 'express';
 import authMiddleware from '../../middleware/auth-middleware.mjs';
+import { requireCreator } from '../../middleware/rol-validate-middleware.mjs';
 import { validateRequest } from '../../middleware/validation-middleware.mjs';
 import {
     validateCreateBooking,
@@ -22,6 +23,7 @@ routes.get('/my-bookings', getMyBookings);
 routes.patch('/:id/cancel', validateRequest(validateObjectId, 'params'), cancelBooking);
 routes.get('/experience/:experienceId',
     validateRequest(validateExperienceId, 'params'),
+    requireCreator,
     getBookingsByExperience
 );
 
