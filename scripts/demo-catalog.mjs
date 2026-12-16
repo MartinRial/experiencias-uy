@@ -1,0 +1,116 @@
+export const accounts = [
+    { alias: 'sierras', name: 'Sierras y Fogones', role: 'creator', plan: 'plus' },
+    { alias: 'rumbos', name: 'Rumbos del Plata', role: 'creator', plan: 'premium' },
+    { alias: 'brisa', name: 'Brisa del Este', role: 'user' },
+    { alias: 'mate', name: 'Mate Viajero', role: 'user' },
+    { alias: 'ceibo', name: 'Ceibo en Ruta', role: 'user' },
+    { alias: 'visitante', name: 'Visitante Demo', role: 'user' },
+];
+
+// Días desde la inicialización y hora local de Uruguay. Los puntos son orientativos.
+export const catalog = [
+    {
+        title: 'Kayak en Laguna Garzón',
+        description: 'Salí a remar al atardecer entre juncales y aguas abiertas. Antes de cruzar la laguna, practicamos las maniobras básicas en la orilla. Incluye kayak doble, chaleco y guía durante dos horas.',
+        category: 'Aventura', creator: 'rumbos', location: 'Laguna Garzón, Maldonado',
+        geo: { lat: '-34.8012', lng: '-54.5732' }, days: 21, hour: 17, price: 44, capacity: 12,
+        confirmed: { brisa: 3, mate: 2 }, cancelled: { ceibo: 2 },
+    },
+    {
+        title: 'Trekking en Cerro Pan de Azúcar',
+        description: 'Ascendé por senderos de roca y monte nativo hasta descubrir la costa desde las alturas. Una caminata guiada de media jornada, con pausas para interpretar el paisaje. Dificultad media.',
+        category: 'Aventura', creator: 'sierras', location: 'Cerro Pan de Azúcar, Maldonado',
+        geo: { lat: '-34.8108', lng: '-55.2632' }, days: 35, hour: 8, price: 29, capacity: 14,
+    },
+    {
+        title: 'Cabalgata por las sierras de Minas',
+        description: 'Recorré a caballo las lomas de Lavalleja por caminos de estancia. El paseo comienza con una introducción al manejo de las riendas y termina con una merienda de campo junto al fogón.',
+        category: 'Aventura', creator: 'sierras', location: 'Minas, Lavalleja',
+        geo: { lat: '-34.3761', lng: '-55.2357' }, days: 27, hour: 15, price: 58, capacity: 8,
+        confirmed: { mate: 3, ceibo: 4 },
+    },
+    {
+        title: 'Mountain bike en Rocha',
+        description: 'Pedaleá por caminos de balasto entre las sierras y la laguna de Rocha. La salida recorre 22 km a ritmo de grupo, con paradas fotográficas. Incluye bicicleta, casco y asistencia en ruta.',
+        category: 'Aventura', creator: 'rumbos', location: 'Alrededores de Rocha, Rocha',
+        geo: { lat: '-34.5012', lng: '-54.3378' }, days: 48, hour: 9, price: 49, capacity: 10,
+    },
+    {
+        title: 'Senderismo en Quebrada de los Cuervos',
+        description: 'Descendé desde el mirador hacia el monte de quebrada y seguí el curso del arroyo Yerbal Chico. Durante cuatro horas, un guía acompaña la lectura de las huellas, la vegetación y el relieve.',
+        category: 'Naturaleza', creator: 'rumbos', location: 'Quebrada de los Cuervos, Treinta y Tres',
+        geo: { lat: '-32.9224', lng: '-54.4561' }, days: 41, hour: 8, price: 36, capacity: 12,
+        confirmed: { ceibo: 4, brisa: 2 },
+    },
+    {
+        title: 'Avistamiento de aves',
+        description: 'Acompañá el despertar del humedal desde la costa de la Laguna de Rocha. Aprendé a reconocer siluetas, cantos y formas de vuelo con binoculares y una guía de campo compartida.',
+        category: 'Naturaleza', creator: 'rumbos', location: 'Laguna de Rocha, Rocha',
+        geo: { lat: '-34.6452', lng: '-54.2805' }, days: 57, hour: 7, price: 32, capacity: 8,
+    },
+    {
+        title: 'Recolección de miel artesanal',
+        description: 'Conocé el trabajo de una familia apicultora, observá los panales con equipo de protección y participá en la extracción de miel. La visita termina con una cata de distintas floraciones.',
+        category: 'Naturaleza', creator: 'sierras', location: 'Villa Serrana, Lavalleja',
+        geo: { lat: '-34.3256', lng: '-54.9845' }, days: 63, hour: 10, price: 35, capacity: 8,
+    },
+    {
+        title: 'Jornada de turismo rural',
+        description: 'Pasá el día en una estancia junto al arroyo Solís Grande. Compartí las tareas de la mañana, un almuerzo casero bajo los árboles y una caminata por los potreros al caer la tarde.',
+        category: 'Naturaleza', creator: 'sierras', location: 'Gregorio Aznárez, Maldonado',
+        geo: { lat: '-34.6481', lng: '-55.3992' }, days: -12, hour: 9, price: 69, capacity: 16,
+        confirmed: { brisa: 2 },
+    },
+    {
+        title: 'Recorrido histórico por Colonia',
+        description: 'Caminá desde el Portón de Campo hasta el antiguo puerto entre fachadas portuguesas y españolas. Con mapas y fotografías de época, reconstruimos la historia de la ciudad en dos horas.',
+        category: 'Cultura', creator: 'rumbos', location: 'Barrio Histórico, Colonia del Sacramento',
+        geo: { lat: '-34.4718', lng: '-57.8507' }, days: 24, hour: 16, price: 22, capacity: 16,
+        confirmed: { mate: 4, ceibo: 2 }, cancelled: { brisa: 1 },
+    },
+    {
+        title: 'Tour por Ciudad Vieja',
+        description: 'Desde la Puerta de la Ciudadela hasta el Mercado del Puerto, descubrí patios, librerías y detalles de arquitectura que suelen pasar inadvertidos. Incluye una pausa de café en el casco histórico.',
+        category: 'Cultura', creator: 'rumbos', location: 'Ciudad Vieja, Montevideo',
+        geo: { lat: '-34.9064', lng: '-56.2013' }, days: 52, hour: 10, price: 24, capacity: 15,
+    },
+    {
+        title: 'Taller de candombe',
+        description: 'Explorá cómo dialogan el chico, el repique y el piano en una cuerda de tambores. El encuentro combina una introducción a las raíces afrouruguayas del candombe y una práctica colectiva para principiantes.',
+        category: 'Cultura', creator: 'rumbos', location: 'Barrio Sur, Montevideo',
+        geo: { lat: '-34.9132', lng: '-56.1936' }, days: 30, hour: 18, price: 28, capacity: 10,
+        confirmed: { brisa: 4, mate: 3, ceibo: 3 },
+    },
+    {
+        title: 'Recorrido histórico por el Gran Parque Central',
+        description: 'Recorré las calles de La Blanqueada alrededor del estadio y reviví episodios del fútbol uruguayo con crónicas y postales antiguas. Paseo independiente por exteriores, sin ingreso al recinto.',
+        category: 'Cultura', creator: 'rumbos', location: 'La Blanqueada, Montevideo',
+        geo: { lat: '-34.8848', lng: '-56.1587' }, days: 72, hour: 11, price: 18, capacity: 18,
+    },
+    {
+        title: 'Visita a una bodega de Canelones',
+        description: 'Paseá entre hileras de Tannat y seguí el recorrido de la uva desde la viña hasta la barrica. Cerramos la visita con una degustación de tres vinos y quesos de la zona. Para mayores de 18 años.',
+        category: 'Gastronomía', creator: 'rumbos', location: 'Las Piedras, Canelones',
+        geo: { lat: '-34.7041', lng: '-56.2345' }, days: 33, hour: 11, price: 55, capacity: 12,
+        confirmed: { ceibo: 5, mate: 4, brisa: 3 },
+    },
+    {
+        title: 'Asado tradicional uruguayo',
+        description: 'Aprendé a preparar las brasas, elegir los cortes y reconocer los puntos de cocción junto a la parrilla. Compartimos la mesa con verduras al rescoldo, pan de campo y postre casero.',
+        category: 'Gastronomía', creator: 'sierras', location: 'Pueblo Edén, Maldonado',
+        geo: { lat: '-34.6188', lng: '-55.0561' }, days: 45, hour: 12, price: 62, capacity: 14,
+        confirmed: { brisa: 3, ceibo: 4 }, cancelled: { mate: 2 },
+    },
+    {
+        title: 'Taller de cocina artesanal',
+        description: 'Amasá la base de una pascualina, prepará un relleno de estación y practicá el repulgue a mano. Al final de la clase compartimos las preparaciones y te llevás el recetario del taller.',
+        category: 'Gastronomía', creator: 'rumbos', location: 'Cordón, Montevideo',
+        geo: { lat: '-34.9031', lng: '-56.1773' }, days: 66, hour: 16, price: 39, capacity: 10,
+    },
+    {
+        title: 'Elaboración de quesos en una estancia',
+        description: 'Seguí el proceso de un queso de colonia desde la leche hasta el molde. Participá en el corte de la cuajada y visitá la sala de maduración antes de probar quesos de distintas edades.',
+        category: 'Gastronomía', creator: 'rumbos', location: 'Nueva Helvecia, Colonia',
+        geo: { lat: '-34.2892', lng: '-57.2325' }, days: 80, hour: 10, price: 46, capacity: 10,
+    },
+];

@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 
-const categorias = [
+export const categorias = [
     {
         name: 'Aventura',
         description: 'Deportes extremos y actividades al aire libre',

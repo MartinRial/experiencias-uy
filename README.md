@@ -345,6 +345,10 @@ npm run dev
 
 El comando de desarrollo carga `.env` y activa la recarga. La API queda en `http://localhost:3100/api/v1` salvo que se configure otro puerto. Las pruebas aisladas usan datos ficticios. Para ejecutar `npm run test:integration` seguí la [guía del replica set temporal](integration/README.md). Las pruebas no requieren servicios de producción.
 
+## Catálogo de demostración
+
+La [guía del catálogo](scripts/DEMO.md) explica cómo preparar las seis cuentas, ejecutar `npm run seed:demo` con autorización explícita y verificar la carga en MongoDB temporal. El destino permitido es exclusivamente `experienciasuy_demo`. El arranque de la API nunca ejecuta este comando.
+
 ## Azure App Service
 
 1. Elegí Linux x64 y Node.js 24 LTS. Instalá las dependencias con `npm ci --omit=dev` en Linux. Las dependencias nativas como Sharp y bcrypt requieren binarios para la plataforma de destino. Excluí `node_modules` local del paquete de publicación.
