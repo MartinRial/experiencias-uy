@@ -57,12 +57,45 @@ El recibo `demo_seeds/catalog` se confirma junto con todos los datos en una tran
 
 El catálogo comienza con `images: []`. Prepará una portada horizontal por ficha, preferentemente de 1600 × 900 píxeles, con luz natural, sujeto centrado y color uniforme. Usá fotografías propias con autorización para publicar o material CC0 con procedencia comprobada. Conservá por archivo el autor, origen, licencia y constancia de permisos de personas y lugares. Evitá marcas y rostros identificables sin autorización.
 
+Las diez fotos seleccionadas están optimizadas localmente como WebP en `scripts/demo-assets/`, con calidad 82, lado máximo de 1600 px, sin ampliar ni recortar. `imageAsset` en `demo-catalog.mjs` es solo una referencia local para preparar la carga: el seed la excluye de la experiencia y mantiene `images: []`. Las imágenes se asocian únicamente mediante la API, después de comprobar derechos y autenticarse como propietario.
+
+| Experiencia del seed | WebP preparado | Estado de la asociación |
+| --- | --- | --- |
+| Kayak al atardecer en Laguna Garzón | `Laguna_Garzon_01.webp` | WebP verificado en Cloudinary |
+| A primera hora, aves en la Laguna de Rocha | `Laguna_de_rocha_aves.webp` | WebP verificado en Cloudinary |
+| De la colmena al frasco en Villa Serrana | `miel.webp` | WebP verificado en Cloudinary |
+| Colonia a pie: vueltas por el Barrio Histórico | `recorridoColonia.webp` | WebP verificado en Cloudinary |
+| Entre vides y barricas en Las Piedras | `bodega.webp` | WebP verificado en Cloudinary |
+
+El responsable del proyecto confirmó la renovación de las credenciales y autorizó la publicación de estas cinco fotos. La API aceptó cinco subidas y cinco asociaciones. El 17 de diciembre de 2026 se verificaron las asociaciones en la demo y se compararon los cinco archivos con las respuestas HTTPS de Cloudinary. Los cinco hashes SHA-256 coincidieron. El catálogo en uso tiene cambios posteriores a la carga inicial. Repetir el seed conserva esos cambios.
+
+En la misma verificación se restauraron 17 caracteres dañados en dos títulos y cinco descripciones mediante la API de los propietarios. Se conservaron los demás datos de las 17 experiencias, salvo la fecha automática de modificación, y se verificó que las 23 reservas existentes permanecieran idénticas.
+
+### Créditos y permisos de las portadas
+
+- [Laguna de rocha aves](https://commons.wikimedia.org/wiki/File:Laguna_de_rocha_aves.jpg), de Micaela Villanueva Capdevielle. La copia redimensionada y convertida a WebP se distribuye bajo [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), igual que la original.
+- La foto de Colonia lleva el crédito `juanpablodemarco` según los metadatos del original. Su uso en el proyecto fue autorizado.
+- Las fotos de kayak, miel y bodega se publican con permiso confirmado para este proyecto. La foto de kayak es distinta de la fotografía homónima de Wikimedia Commons.
+
+La licencia del código no concede derechos sobre las fotografías. Para reutilizar las cuatro imágenes sin licencia abierta documentada, obtené el permiso correspondiente.
+
+Las otras cinco fotos no se asignan por ahora: `avistamientoDeAves.jpg` muestra a una persona que parece menor, con el rostro visible de perfil, y sus metadatos XMP mencionan al autor ArtMassa y una página de licencia de iStock, lo que no prueba una licencia de publicación; `Bajada_a_la_Quebrada_de_Los_Cuervos..jpg` muestra jinetes, no una caminata; `colonCabalgta.jpg` también muestra una cabalgata, pero no confirma que sea en Minas, donde la ficha ya tiene reservas; `Estadio_Gran_Parque_Central_2022.jpg` muestra el interior del estadio y público, mientras la actividad actual es un recorrido exterior; `patnNocturnoRamblaMVDO.jpg` muestra la rambla de noche y no coincide con una actividad vigente. Los metadatos de `recorridoColonia.jpg` identifican a `juanpablodemarco`, pero tampoco aportan una licencia. En todos los casos, la falta de metadatos no acredita derechos.
+
 - **Aventura**. Kayak al atardecer, sendero de roca, caballos en las sierras y bicicleta sobre balasto.
 - **Naturaleza**. Mirador de la quebrada, aves entre juncos, panal en detalle y mesa bajo los árboles.
 - **Cultura**. Adoquines de Colonia, fachadas de Ciudad Vieja, manos sobre tambores y exterior del estadio.
 - **Gastronomía**. Hileras de vides, parrilla sobre brasas, masa trabajada a mano y rueda de queso en maduración.
 
-Cuando se autoricen las cargas, usá la sesión del creador de cada ficha. Enviá el archivo JPEG o WebP de hasta 8 MiB a `POST /api/v1/images` como `file` en una URL de datos Base64. Usá el `secure_url` devuelto en el arreglo `images` de `PUT /api/v1/experiences/:id` con el mismo JWT, conservando las imágenes anteriores que correspondan. La API verifica propiedad y contenido. No insertes enlaces externos ni escribas esos campos directamente en MongoDB.
+Antes de cualquier operación externa, renová y revocá las credenciales de Atlas y Cloudinary que hayan quedado expuestas. Confirmá que la API use exclusivamente `experienciasuy_demo` y una cuenta de Atlas limitada a esa base. No sigas si el destino no está confirmado; nunca conectes al seed ni a la API contra `experienciasuy`.
+
+Cuando se acrediten los derechos y se renueven las credenciales:
+
+1. Consultá las experiencias actuales mediante `GET /api/v1/experiences` y anotá sus IDs, propietarios e imágenes. Importá las cuentas de creador en una variable local con `$cuentasDemo = Import-Clixml -LiteralPath (Join-Path $env:LOCALAPPDATA 'ExperienciasUY\cuentas-demo.xml')`; usá la cuenta propietaria en `POST /api/v1/login` y no imprimas la variable, la contraseña ni el JWT.
+2. Para cada pareja aprobada de la tabla, enviá el WebP de hasta 8 MiB a `POST /api/v1/images` como `file` en una URL de datos Base64 (`data:image/webp;base64,...`). La API autentica al creador y marca la imagen con su ID.
+3. Tomá el `secure_url` devuelto y actualizá solo la experiencia que pertenece a ese creador mediante `PUT /api/v1/experiences/:id`. Enviá los campos de texto aprobados y `images` con las imágenes previas que se conserven más la URL nueva. No escribas la base directamente ni uses enlaces externos.
+4. Verificá en `GET /api/v1/experiences` y en la aplicación que cada URL quedó en la experiencia correcta. Confirmá que las reservas, disponibilidad, propietario, fechas y capacidad sigan iguales.
+
+El seed inicial mantiene las 16 experiencias con `images: []` hasta completar la carga por API. Si se autorizan solo algunas fotos, subí únicamente esas. Aun después de asociar las cinco parejas de la tabla, estas 11 fichas quedan sin una foto asignada: Trekking en Cerro Pan de Azúcar; Cabalgata por las sierras de Minas; Mountain bike en Rocha; Senderismo en Quebrada de los Cuervos; Jornada de turismo rural; Tour por Ciudad Vieja; Taller de candombe; Recorrido histórico por el Gran Parque Central; Asado tradicional uruguayo; Taller de cocina artesanal; Elaboración de quesos en una estancia. Antes de cargar cualquier otra, hace falta una imagen con derechos verificados y que represente fielmente la actividad y el lugar.
 
 ## Pruebas aisladas
 

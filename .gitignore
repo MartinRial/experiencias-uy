@@ -8,6 +8,19 @@ node_modules/
 .env.*
 !.env.example
 ENV.env
+*.pem
+*.pfx
+*.key
+*.[Pp]ublish[Ss]ettings
+*.pubxml*
+
+# Las fotos locales requieren permisos de redistribución independientes.
+/scripts/demo-assets/*
+!/scripts/demo-assets/Laguna_Garzon_01.webp
+!/scripts/demo-assets/Laguna_de_rocha_aves.webp
+!/scripts/demo-assets/miel.webp
+!/scripts/demo-assets/recorridoColonia.webp
+!/scripts/demo-assets/bodega.webp
 
 # Vercel
 .vercel

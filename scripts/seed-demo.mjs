@@ -80,7 +80,10 @@ export async function seedDemo(env) {
             const bookings = [];
 
             for (const row of catalog) {
-                const { category, creator, days, hour, confirmed = {}, cancelled = {}, ...fields } = row;
+                const { category, creator, days, hour, imageAsset, confirmed = {}, cancelled = {}, ...fields } = row;
+                if (imageAsset !== undefined && !/^[A-Za-z0-9_.-]+\.webp$/.test(imageAsset)) {
+                    throw new Error('Referencia de imagen demo inválida');
+                }
                 const data = await validateCreateExperience.validateAsync({
                     ...fields, category: categories.find(c => c.name === category).id,
                     date: eventDate(now, days, hour).toISOString(), images: [],
