@@ -1,0 +1,105 @@
+name: API en Azure App Service
+
+on:
+  push:
+    branches: [feature/production-ready]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: azure-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - name: Probar transacciones y catálogo en MongoDB temporal
+        shell: bash
+        run: |
+          set -euo pipefail
+          mongo=$(docker run -d --rm -p 127.0.0.1::27017 \
+            mongo@sha256:c53852c00c23ca9f23fc39690350ffa9a80e3642fe8f96879726d8da0abe80a7 \
+            --replSet uyBookingTests --bind_ip_all --oplogSize 64)
+          trap 'docker stop "$mongo" >/dev/null' EXIT
+          BOOKING_TEST_PORT=$(docker port "$mongo" 27017/tcp | cut -d: -f2)
+          export BOOKING_TEST_PORT
+          for attempt in {1..30}; do
+            if docker exec "$mongo" mongosh --quiet --eval 'db.adminCommand({ping:1})' >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec "$mongo" mongosh --quiet --eval '
+            rs.initiate({_id:"uyBookingTests",members:[{_id:0,host:"localhost:27017"}]})
+            for (let i=0; i<60 && !db.hello().isWritablePrimary; i++) sleep(500)
+            if (!db.hello().isWritablePrimary) quit(1)'
+          node --test integration/seed-demo.mjs
+          npm run test:integration
+
+  deploy:
+    needs: verify
+    if: vars.AZURE_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/feature/production-ready'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      APP: ${{ vars.AZURE_WEBAPP_NAME }}
+      GROUP: rg-experiencias-uy
+      AZURE_CORE_OUTPUT: none
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+      - name: Empaquetar solo el servidor y sus dependencias de Linux
+        run: |
+          npm ci --omit=dev --no-audit --no-fund
+          zip -qr "$RUNNER_TEMP/api.zip" api src package.json package-lock.json node_modules -x '*.http' '*.env' '*/.env*'
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Comprobar F1 Linux, Node 24 y HTTPS antes de publicar
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${APP:?Falta AZURE_WEBAPP_NAME}"
+          app=$(az webapp show -g "$GROUP" -n "$APP" -o json)
+          jq -e '.httpsOnly and .reserved' <<<"$app" >/dev/null
+          plan=$(jq -er .serverFarmId <<<"$app")
+          az appservice plan show --ids "$plan" -o json | jq -e --arg group "$GROUP" '
+            (.resourceGroup | ascii_downcase) == $group and .reserved and
+            .sku.name == "F1" and .sku.tier == "Free" and .sku.capacity <= 1' >/dev/null
+          az webapp config show -g "$GROUP" -n "$APP" -o json | jq -e '
+            (.linuxFxVersion | ascii_downcase) == "node|24-lts" and .appCommandLine == "npm start"' >/dev/null
+          host=$(jq -er .defaultHostName <<<"$app")
+          [[ "$host" =~ ^[a-z0-9.-]+\.azurewebsites\.net$ ]]
+          echo "HEALTH_URL=https://$host/health" >> "$GITHUB_ENV"
+      - name: Desplegar el ZIP y comprobar la conexión a MongoDB
+        shell: bash
+        run: |
+          set -euo pipefail
+          az webapp deploy -g "$GROUP" -n "$APP" --src-path "$RUNNER_TEMP/api.zip" --type zip --only-show-errors -o none
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 20 "$HEALTH_URL" | jq -e '.status == "ok"' >/dev/null; then exit 0; fi
+            sleep 10
+          done
+          exit 1

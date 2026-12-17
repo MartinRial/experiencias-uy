@@ -153,7 +153,7 @@ El catálogo y el detalle leen la capacidad y la ocupación en una misma instant
 {
   "name": "Juan Pérez",
   "email": "juan@email.com",
-  "password": "mipassword123",
+  "password": "<clave de prueba>",
   "role": "creator"
 }
 ```
@@ -361,6 +361,16 @@ La [guía del catálogo](scripts/DEMO.md) explica cómo preparar las seis cuenta
 La limitación por IP y la coordinación de escrituras de imágenes operan por proceso. Para el primer despliegue usá una instancia. Las reservas se coordinan mediante MongoDB. El límite de experiencias Plus se comprueba antes de crear y no es una cuota atómica entre solicitudes simultáneas.
 
 Referencias de [Node.js en App Service](https://learn.microsoft.com/azure/app-service/configure-language-nodejs), [Health Check](https://learn.microsoft.com/azure/app-service/monitor-instances-health-check) y [proxies en Express](https://expressjs.com/en/guide/behind-proxies.html).
+
+### Publicación de la demo con GitHub Actions
+
+El [workflow de la API](.github/workflows/azure-api.yml) verifica los pushes a `feature/production-ready` en el repositorio público. Usa Node 24 en un runner estándar de Linux, `npm ci`, auditoría, pruebas unitarias y MongoDB temporal para las pruebas de integración. El paquete incluye solo el servidor y sus dependencias. No incluye datos de prueba ni archivos de entorno. La rama tiene desactivadas las publicaciones automáticas de Vercel.
+
+1. Antes de crear recursos, verificá el límite de gasto de Azure for Students, las políticas regionales y la cuota F1 disponible en `Microsoft.Web/locations/{region}/usages`. Comprobá también la disponibilidad de [Static Web Apps Free](https://learn.microsoft.com/azure/static-web-apps/quotas). Sin cuota compatible, dejá los despliegues desactivados. Usá un plan propio [Linux F1](https://azure.microsoft.com/pricing/details/app-service/linux/) en `rg-experiencias-uy`, con una instancia, HTTPS obligatorio, Node 24 LTS y arranque `npm start`. El nivel gratuito es para demostraciones y carece de SLA.
+2. Configurá los secretos en los ajustes de aplicación. Generá un `JWT_SECRET` independiente con al menos 32 bytes aleatorios. Usá `NODE_ENV=production`, `MONGO_DB_IN_USE=ATLAS`, `MONGO_ATLAS_DB=experienciasuy_demo`, credenciales de Atlas limitadas a esa base y las tres variables de Cloudinary. Omití `REDIS_URL` y no fijes `PORT`. Establecé un único origen de Static Web Apps en `CORS_ORIGINS`. Usá el ZIP de Linux sin volver a compilar en Azure.
+3. Consultá las [direcciones de salida](https://learn.microsoft.com/azure/app-service/overview-inbound-outbound-ips) de la aplicación con `az webapp show -g rg-experiencias-uy -n NOMBRE --query outboundIpAddresses -o tsv`. Autorizá en Atlas solamente las direcciones necesarias como entradas individuales. Volvé a comprobarlas si cambia la infraestructura. No repitas la carga del catálogo existente. Consultá los [créditos de las fotos](scripts/DEMO.md#créditos-y-permisos-de-las-portadas).
+4. Configurá [OIDC](https://learn.microsoft.com/azure/app-service/deploy-github-actions) con el sujeto `repo:MartinRial/experiencias-uy:ref:refs/heads/feature/production-ready`. Limitá los permisos a la publicación de esa aplicación y la lectura de su plan. Guardá `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` y `AZURE_SUBSCRIPTION_ID` como secretos de Actions y el nombre de la aplicación en la variable `AZURE_WEBAPP_NAME`.
+5. Definí la variable `AZURE_DEPLOY_ENABLED=true` solo cuando el entorno esté verificado. El siguiente push ejecutará las pruebas y comprobará el plan y la configuración antes del despliegue. Verificá el resultado de `/health`, el registro de arranque de App Service y el acceso desde el frontend. Para suspender futuras publicaciones, desactivá la variable.
 
 ---
 

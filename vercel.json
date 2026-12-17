@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "feature/production-ready": false
+    }
+  },
   "version": 2,
   "builds": [
     {

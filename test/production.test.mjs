@@ -49,6 +49,24 @@ test('configuración explícita, URI codificada y rechazo de orígenes o secreto
     assert.match(mongoUri(local), /^mongodb:\/\/127\.0\.0\.1:27017\/test\?/);
 });
 
+test('App Service solo admite Atlas demo, un origen de Static Web Apps y Redis apagado', () => {
+    const azure = {
+        ...env, WEBSITE_SITE_NAME: 'demo', PORT: '8080', TRUST_PROXY_HOPS: '1',
+        MONGO_ATLAS_DB: 'experienciasuy_demo', CORS_ORIGINS: 'https://demo.1.azurestaticapps.net'
+    };
+    const config = readConfig(azure);
+    assert.equal(config.port, 8080);
+    assert.equal(config.trustProxy, 1);
+    assert.deepEqual(config.origins, [azure.CORS_ORIGINS]);
+    assert.match(config.mongoUri, /\/experienciasuy_demo\?/);
+    for (const invalid of [
+        { MONGO_ATLAS_DB: 'experienciasuy' }, { MONGO_DB_IN_USE: 'LOCAL' },
+        { NODE_ENV: 'development' }, { REDIS_URL: 'redis://localhost:6379' },
+        { CORS_ORIGINS: 'https://demo.azurestaticapps.net.example.invalid' },
+        { CORS_ORIGINS: azure.CORS_ORIGINS + ',https://other.azurestaticapps.net' }
+    ]) assert.throws(() => readConfig({ ...azure, ...invalid }), /App Service|CORS_ORIGINS/);
+});
+
 test('Mongo y Redis comparten la conexión pendiente y Redis puede faltar o fallar', async t => {
     const connect = t.mock.method(mongoose, 'connect', async () => {});
     await Promise.all([connectMongo('simulado'), connectMongo('simulado')]);

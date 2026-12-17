@@ -28,6 +28,13 @@ export function mongoUri(env) {
 
 export function readConfig(env = process.env) {
     const production = env.NODE_ENV === 'production' || Boolean(env.WEBSITE_SITE_NAME);
+    if (env.WEBSITE_SITE_NAME) {
+        if (env.NODE_ENV !== 'production') throw new Error('App Service requiere NODE_ENV=production');
+        if (env.MONGO_DB_IN_USE !== 'ATLAS' || env.MONGO_ATLAS_DB !== 'experienciasuy_demo') {
+            throw new Error('En App Service solo está habilitada la base de demostración de Atlas');
+        }
+        if (env.REDIS_URL) throw new Error('Redis debe permanecer deshabilitado en App Service');
+    }
     const secret = required(env, 'JWT_SECRET');
     if (production && Buffer.byteLength(secret) < 32) {
         throw new Error('JWT_SECRET requiere al menos 32 bytes en producción');
@@ -44,6 +51,10 @@ export function readConfig(env = process.env) {
         }
         return origin;
     });
+    if (env.WEBSITE_SITE_NAME && (origins.length !== 1 ||
+        !/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.azurestaticapps\.net$/.test(origins[0]))) {
+        throw new Error('CORS_ORIGINS requiere un único origen HTTPS de Static Web Apps');
+    }
     if (env.REDIS_URL) {
         const redis = URL.parse(env.REDIS_URL);
         if (!redis?.hostname || !['redis:', 'rediss:'].includes(redis.protocol)) {
