@@ -14,14 +14,10 @@ export const validateCreateExperience = Joi.object({
     
     date: Joi.date().iso().required(),
     price: Joi.number().positive().required(),
-    capacity: Joi.number().positive().required(),
+    capacity: Joi.number().integer().positive().required(),
     category: Joi.string().hex().length(24).required(),
-    images: Joi.array().items(Joi.string().uri()).optional(), // ✅ COMA AGREGADA
-    
-    // ✅ PERMITIR CAMPOS QUE SE AGREGAN AUTOMÁTICAMENTE
-    userId: Joi.string().optional(),
-    creator: Joi.string().optional()
-}).unknown(false); // ✅ No permitir campos desconocidos
+    images: Joi.array().items(Joi.string().uri()).optional()
+}).unknown(false).required();
 
 // Validación para actualizar experiencia
 export const validateUpdateExperience = Joi.object({
@@ -37,24 +33,11 @@ export const validateUpdateExperience = Joi.object({
     
     date: Joi.date().greater('now').optional(),
     price: Joi.number().min(0).optional(),
-    capacity: Joi.number().min(1).max(100).optional(),
-    category: Joi.string().optional(),
-    images: Joi.array().items(Joi.string().uri()).optional(), // ✅ COMA AGREGADA
-    
-    // ✅ PERMITIR CAMPOS AUTOMÁTICOS EN UPDATE TAMBIÉN
-    userId: Joi.string().optional(),
-    creator: Joi.string().optional()
-}).unknown(false);
+    capacity: Joi.number().integer().min(1).max(100).optional(),
+    category: Joi.string().hex().length(24).optional(),
+    images: Joi.array().items(Joi.string().uri()).optional()
+}).unknown(false).min(1).required();
 
-// Validación para obtener una experiencia por ID
-export const validateGetExperienceById = Joi.object({
-    id: Joi.string()
-        .pattern(/^[0-9a-fA-F]{24}$/)
-        .length(24)
-        .required()
-        .messages({
-            'string.pattern.base': 'ID debe ser un ObjectId válido de MongoDB (24 caracteres hexadecimales)',
-            'string.length': 'ID debe tener exactamente 24 caracteres',
-            'any.required': 'ID es requerido'
-        })
-});
+const objectId = Joi.string().hex().length(24).required();
+export const validateGetExperienceById = Joi.object({ id: objectId }).required();
+export const validateCreatorId = Joi.object({ userId: objectId }).required();

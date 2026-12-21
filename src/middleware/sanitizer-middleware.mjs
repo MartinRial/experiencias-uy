@@ -1,27 +1,14 @@
 import xss from "xss";
 
-export const xssSanitizer = (req, res, next) => {
-    
-    // Función para sanitizar recursivamente todos los valores de un objeto
-    const sanitizeObject = (obj) => {
-        for (const key in obj) {
-            if (typeof obj[key] === "string") {
-                const original = obj[key];
-                obj[key] = xss(obj[key]);
-                
-                // Log si se sanitizó algo
-                if (original !== obj[key]) {
-                }
-            } else if (typeof obj[key] === "object" && obj[key] !== null) {
-                sanitizeObject(obj[key]);
-            }
-        }
-    };
+function sanitize(obj) {
+    for (const [key, value] of Object.entries(obj)) {
+        if (key === "password") continue;
+        if (typeof value === "string") obj[key] = xss(value);
+        else if (value && typeof value === "object") sanitize(value);
+    }
+}
 
-    // Sanitizar todas las fuentes de input
-    if (req.body) sanitizeObject(req.body);
-    if (req.params) sanitizeObject(req.params);
-    if (req.query) sanitizeObject(req.query);
-    
+export const xssSanitizer = (req, res, next) => {
+    if (req.body && typeof req.body === "object") sanitize(req.body);
     next();
 };

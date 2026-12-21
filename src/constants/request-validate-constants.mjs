@@ -1,5 +1,5 @@
 const reqValidate = {
     BODY: "body",
-    PARAM: "param"
+    PARAMS: "params"
 }
 export default reqValidate;

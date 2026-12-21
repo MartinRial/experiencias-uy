@@ -1,20 +1,19 @@
-import Joi from "joi"
+import Joi from "joi";
+
+const email = Joi.string().trim().lowercase().email({ tlds: { allow: false } }).required();
 
 export const validateSignup = Joi.object({
-    name: Joi.string().min(3).max(40).required(),
-    email: Joi.string().regex(/.+@.+\..+/).required(),
-    password: Joi.string().min(5).max(20).required(),
-    role: Joi.string().valid('user', 'creator').optional(),
-    plan: Joi.string().valid('plus', 'premium').optional()
-});
-
+    name: Joi.string().trim().min(3).max(40).required(),
+    email,
+    password: Joi.string().min(6).max(20).required(),
+    role: Joi.string().valid("user", "creator").default("user")
+}).required();
 
 export const validateLogin = Joi.object({
-    email: Joi.string().regex(/.+@.+\..+/).required(),
+    email,
     password: Joi.string().min(3).max(20).required()
-});
-
+}).required();
 
 export const validateUpdateUserPlan = Joi.object({
-    plan: Joi.string().valid('premium').optional()
+    plan: Joi.string().valid("premium").optional()
 });

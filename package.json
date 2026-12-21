@@ -3,10 +3,14 @@
   "version": "1.0.0",
   "type": "module",
   "main": "api/index.mjs",
+  "engines": { "node": ">=24.2.0 <25" },
   "scripts": {
-    "start": "node --watch ./api/dev.mjs",
-    "seed-categories": "node scripts/seed-categories.mjs",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node ./api/index.mjs",
+    "dev": "node --watch --import dotenv/config ./api/index.mjs",
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "seed-categories": "node --import dotenv/config scripts/seed-categories.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:integration": "node --test integration/booking-transactions.mjs integration/availability.mjs"
   },
   "repository": {
     "type": "git",
@@ -27,9 +31,6 @@
   },
   "homepage": "https://github.com/MartinRial/experiencias-uy#readme",
   "description": "API REST para gestión de experiencias turísticas en Uruguay",
-  "devDependencies": {
-    "standard": "^17.1.2"
-  },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.8.0",
@@ -39,9 +40,10 @@
     "express-rate-limit": "^8.1.0",
     "joi": "^18.0.1",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.18.2",
+    "mongoose": "^9.13.5",
     "morgan": "^1.10.1",
     "redis": "^5.8.2",
+    "sharp": "0.35.6",
     "xss": "^1.0.15"
   }
 }

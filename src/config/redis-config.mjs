@@ -1,63 +1,36 @@
 import redis from 'redis';
 
-let redisClient = null;
-let isConnecting = false;
+let client;
+let connecting;
 
-export const connectRedis = async () => {
-  //  Si ya está conectado, reutilizar
-  if (redisClient && redisClient.isOpen) {
-    return redisClient;
-  }
+export async function connectRedis(url = process.env.REDIS_URL) {
+    if (!url) return null;
+    if (connecting) return connecting;
+    if (client?.isOpen) return client;
 
-  //  Si está conectando, esperar
-  if (isConnecting) {
-    await new Promise(resolve => setTimeout(resolve, 100));
-    return redisClient;
-  }
-
-  try {
-    isConnecting = true;
-
-    redisClient = redis.createClient({
-      url: process.env.REDIS_URL,
-      socket: {
-        //  Configuración para serverless
-        reconnectStrategy: false, // No reconectar automáticamente
-        connectTimeout: 5000,
-      },
-      pingInterval: 0, // No hacer ping automático
+    const next = redis.createClient({
+        url,
+        socket: { reconnectStrategy: false, connectTimeout: 5000 },
     });
+    next.on('error', () => console.warn('Redis no disponible, se continúa sin caché'));
+    connecting = next.connect()
+        .then(() => {
+            client = next;
+            return client;
+        })
+        .catch(() => {
+            if (next.isOpen) next.destroy();
+            return null;
+        })
+        .finally(() => { connecting = undefined; });
+    return connecting;
+}
 
-    redisClient.on('error', (err) => {
-    });
+export const getRedisClient = () => client;
 
-    await redisClient.connect();
-    
-    isConnecting = false;
-    return redisClient;
-
-  } catch (err) {
-    isConnecting = false;
-    
-    //  NO hacer process.exit en serverless
-    // La app debe seguir funcionando sin Redis
-    redisClient = null;
-    return null;
-  }
-};
-
-//  Exportar función para obtener el cliente
-export const getRedisClient = () => {
-  return redisClient;
-};
-
-//  Función para cerrar conexión (útil en serverless)
-export const disconnectRedis = async () => {
-  if (redisClient && redisClient.isOpen) {
-    try {
-      await redisClient.quit();
-    } catch (err) {
-    }
-    redisClient = null;
-  }
-};
+export async function disconnectRedis() {
+    if (connecting) await connecting;
+    const previous = client;
+    client = undefined;
+    if (previous?.isOpen) await previous.close();
+}
